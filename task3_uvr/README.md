@@ -84,6 +84,13 @@ is_dnd_compatible = False
 Drag and drop is then disabled; choose files with the **Select Input** and
 **Select Output** buttons.
 
+### Double-clicking a file in the "Selected Inputs" window
+
+On Linux, UVR v5.6 tries to open the file's folder with macOS's `open`
+command. Where that command is missing (Fedora, for example), the double-click
+fails with `FileNotFoundError: 'open'`. This is harmless: processing is not
+affected.
+
 ## Verification
 
 Run on 2026-11-12, CPU only (Intel Core i7-1165G7, no CUDA), on the

@@ -1060,3 +1060,29 @@ On validation only; the test set is never used to choose.
 
 The last cell of section 9 prints this comparison. The test SDR is measured
 once, for the chosen model.
+
+## Small network in the GUI (T3-09)
+
+The two no-remix models of T3-08, the best on validation, run in UVR like any
+other MDX-Net model.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_small_nn --uvr-dir <UVR>
+```
+
+This copies each ONNX file to `<UVR>/models/MDX_Net_Models/` and its settings
+to `model_data/<hash>.json`, where UVR finds them from the model's hash. It
+never replaces a file: if a different file with the same name exists, it stops
+before copying anything. To install other models, give their ONNX paths.
+
+### Process a clip
+
+1. Start UVR. If it was open during the install, restart it.
+2. Choose the process method **MDX-Net** and the model.
+3. Set **Segment Size 256** and **Overlap Default**, with **GPU Conversion**
+   off, WAV output and **PCM_16**.
+4. Turn on **Settings > Additional Settings > Model Test Mode**. Every clip's
+   input is called `mixture.wav`, so the model name keeps the outputs apart.
+5. Select the input and the output folder, then **Start Processing**.

@@ -1133,9 +1133,10 @@ These are the subjective impressions of one listener, on one clip.
 **Clean file:**
 
 1. Mixture: fine.
-2. Benchmark vocals: quieter than the mixture, and the instruments are still
-   there.
-3. Small-network vocals: muffled, as if the singer were in another room.
+2. Benchmark vocals: quieter than the mixture. The voice and the instruments
+   both start to sound a little muffled, and the instruments are still audible.
+3. Small-network vocals: much more muffled, as if the singer were in another
+   room, and the instruments are almost inaudible.
 4. HQ 3 vocals: no instruments audible, and almost as loud as the benchmark
    part. Since the instruments are gone, the voice stands out.
 

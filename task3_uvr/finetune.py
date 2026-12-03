@@ -988,7 +988,7 @@ def finish(trainer: Trainer) -> dict:
     plot_losses(
         {name: log_path(args.checkpoint)},
         figure,
-        ylabel="L1 waveform loss, accompaniment",
+        ylabel="L1 waveform loss",
         yunit="full scale = 1",
         title="HQ 3 fine-tuning: training and validation loss",
     )

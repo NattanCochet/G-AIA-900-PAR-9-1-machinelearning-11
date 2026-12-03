@@ -1159,9 +1159,9 @@ benchmark comes first and the small network last.
 
 The global SDR puts two kinds of error in one number: **interference**
 (instruments left in) and **artifacts** (a damaged voice). The benchmark leaves
-instruments in but keeps the full-band voice. The small network's mask removes
-more of them but muffles the voice, which the ear tolerates badly. This is why
-the subject asks for audio excerpts in addition to a score.
+instruments in but keeps the voice much clearer. The small network's mask
+removes more of them but muffles the voice, which the ear tolerates badly. This
+is why the subject asks for audio excerpts in addition to a score.
 
 A possible extension is museval, whose SIR (interference) and SAR (artifacts)
 would separate the two. It was not run here.

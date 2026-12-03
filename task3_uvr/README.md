@@ -84,6 +84,13 @@ is_dnd_compatible = False
 Drag and drop is then disabled; choose files with the **Select Input** and
 **Select Output** buttons.
 
+### Double-clicking a file in the "Selected Inputs" window
+
+On Linux, UVR v5.6 tries to open the file's folder with macOS's `open`
+command. Where that command is missing (Fedora, for example), the double-click
+fails with `FileNotFoundError: 'open'`. This is harmless: processing is not
+affected.
+
 ## Verification
 
 Run on 2026-11-12, CPU only (Intel Core i7-1165G7, no CUDA), on the
@@ -1060,3 +1067,101 @@ On validation only; the test set is never used to choose.
 
 The last cell of section 9 prints this comparison. The test SDR is measured
 once, for the chosen model.
+
+## Small network in the GUI (T3-09)
+
+The two no-remix models of T3-08, the best on validation, run in UVR like any
+other MDX-Net model.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_small_nn --uvr-dir <UVR>
+```
+
+This copies each ONNX file to `<UVR>/models/MDX_Net_Models/` and its settings
+to `model_data/<hash>.json`, where UVR finds them from the model's hash. It
+never replaces a file: if a different file with the same name exists, it stops
+before copying anything. To install other models, give their ONNX paths.
+
+### Process a clip
+
+1. Start UVR. If it was open during the install, restart it.
+2. Choose the process method **MDX-Net** and the model.
+3. Set **Segment Size 256** and **Overlap Default**, with **GPU Conversion**
+   off, WAV output and **PCM_16**.
+4. Turn on **Settings > Additional Settings > Model Test Mode**. Every clip's
+   input is called `mixture.wav`, so the model name keeps the outputs apart.
+5. Select the input and the output folder, then **Start Processing**.
+
+### Comparison with the pipeline and the other models
+
+Run on the test clip "Al James - Schoolboy Facination", clean and phone:
+
+```bash
+uv run python -m task3_uvr.small_nn_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The small networks work the same inside UVR.** On the same input, the GUI's
+16-bit output differs from our pipeline's by at most 1 LSB, on at most 80 of
+the 600,064 samples of a stem. The benchmark's output is identical.
+
+SDR in dB against the dataset's own stems, on this one test clip (for
+illustration, not for choosing a model). The HQ 3 rows, and the benchmark on
+phone audio, come from our pipeline; the other rows were also made in the GUI
+and have the same SDR to 0.01 dB.
+
+| Audio | Model | Vocals | Accompaniment | Also made in the GUI |
+| --- | --- | --- | --- | --- |
+| Clean | Benchmark_CentreChannel | −0.46 | 0.65 | yes |
+| Clean | SmallMaskNet, no remix | 3.43 | 4.55 | yes |
+| Clean | HQ 3 | 10.45 | 11.56 | T3-04 |
+| Phone | Benchmark_CentreChannel | 2.13 | 0.16 | no |
+| Phone | SmallMaskNet (phone), no remix | 5.19 | 3.22 | yes |
+| Phone | HQ 3 | 9.39 | 7.42 | no |
+
+The numbers are in `results/task3_small_nn_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_small_nn/` (not versioned) has one "compare" file
+per clip, with 0.5 s of silence between the parts: the mixture, then the vocals
+of the benchmark, of the small network and of HQ 3.
+
+These are the subjective impressions of one listener, on one clip.
+
+**Clean file:**
+
+1. Mixture: fine.
+2. Benchmark vocals: quieter than the mixture. The voice and the instruments
+   both start to sound a little muffled, and the instruments are still audible.
+3. Small-network vocals: much more muffled, as if the singer were in another
+   room, and the instruments are almost inaudible.
+4. HQ 3 vocals: no instruments audible, and almost as loud as the benchmark
+   part. Since the instruments are gone, the voice stands out.
+
+**Phone file:** every part sounds worse than in the clean file, and
+instruments can be heard in all of them.
+
+- Instruments, from loudest to quietest: mixture, benchmark, HQ 3, small
+  network. The small network leaves the fewest instruments here, but it sounds
+  the worst.
+- Overall listening quality follows the same order, best first: mixture,
+  benchmark, HQ 3, small network.
+
+**Overall preference, both files:** mixture, then benchmark vocals, then HQ 3
+vocals, then small-network vocals.
+
+#### Why the ear and the SDR disagree
+
+By SDR, HQ 3 beats the small network, which beats the benchmark. By ear, the
+benchmark comes first and the small network last.
+
+The global SDR puts two kinds of error in one number: **interference**
+(instruments left in) and **artifacts** (a damaged voice). The benchmark leaves
+instruments in but keeps the voice much clearer. The small network's mask
+removes more of them but muffles the voice, which the ear tolerates badly. This
+is why the subject asks for audio excerpts in addition to a score.
+
+A possible extension is museval, whose SIR (interference) and SAR (artifacts)
+would separate the two. It was not run here.

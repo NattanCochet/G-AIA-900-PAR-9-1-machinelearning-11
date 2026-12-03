@@ -1086,3 +1086,39 @@ before copying anything. To install other models, give their ONNX paths.
 4. Turn on **Settings > Additional Settings > Model Test Mode**. Every clip's
    input is called `mixture.wav`, so the model name keeps the outputs apart.
 5. Select the input and the output folder, then **Start Processing**.
+
+### Comparison with the pipeline and the other models
+
+Run on the test clip "Al James - Schoolboy Facination", clean and phone:
+
+```bash
+uv run python -m task3_uvr.small_nn_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The small networks work the same inside UVR.** On the same input, the GUI's
+16-bit output differs from our pipeline's by at most 1 LSB, on at most 80 of
+the 600,064 samples of a stem. The benchmark's output is identical.
+
+SDR in dB against the dataset's own stems, on this one test clip (for
+illustration, not for choosing a model). The HQ 3 rows, and the benchmark on
+phone audio, come from our pipeline; the other rows were also made in the GUI
+and have the same SDR to 0.01 dB.
+
+| Audio | Model | Vocals | Accompaniment | Also made in the GUI |
+| --- | --- | --- | --- | --- |
+| Clean | Benchmark_CentreChannel | −0.46 | 0.65 | yes |
+| Clean | SmallMaskNet, no remix | 3.43 | 4.55 | yes |
+| Clean | HQ 3 | 10.45 | 11.56 | T3-04 |
+| Phone | Benchmark_CentreChannel | 2.13 | 0.16 | no |
+| Phone | SmallMaskNet (phone), no remix | 5.19 | 3.22 | yes |
+| Phone | HQ 3 | 9.39 | 7.42 | no |
+
+The numbers are in `results/task3_small_nn_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_small_nn/` (not versioned) has one "compare" file
+per clip, with 0.5 s of silence between the parts: the mixture, then the vocals
+of the benchmark, of the small network and of HQ 3.
+
+To fill after listening.

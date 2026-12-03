@@ -53,7 +53,7 @@ def plot_losses(
             linestyle="--",
             label=f"{label} validation",
         )
-    ax.legend(fontsize=7)
+    ax.legend(fontsize=7, ncols=2 if len(logs) > 2 else 1)
     fig.tight_layout()
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output)

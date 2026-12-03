@@ -718,10 +718,10 @@ checkpoint.
 
 ### Results
 
-To fill after the Colab runs. Median global SDR in dB against each
-dataset's own stems, so that the rows compare within one dataset. The
-reference rows come from T3-07 (`results/task3_reference_scores.json`).
-With accompaniment = mixture − vocals, **the gain of one stem over the
+Four runs of 4,000 steps (batch 8, seed 0) on a Colab GPU, about 15 min of
+training each. Median global SDR in dB against each dataset's own stems, so
+that the rows compare within one dataset. The reference rows come from T3-07
+(`results/task3_reference_scores.json`). With accompaniment = mixture − vocals, **the gain of one stem over the
 mixture reference equals the raw SDR of the other stem**, as T3-07 showed:
 both stems have the same error signal. The accompaniment column is
 therefore also the vocal gain over doing nothing.
@@ -731,16 +731,42 @@ therefore also the vocal gain over doing nothing.
 | musdb7 | Mixture (reference) | −3.83 | 3.83 | −4.49 | 4.49 |
 | musdb7 | Benchmark_CentreChannel | −3.92 | 0.27 | −4.10 | 0.30 |
 | musdb7 | HQ 3 | 10.57 | 14.26 | 10.15 | 14.66 |
-| musdb7 | SmallMaskNet, remix | | | | |
-| musdb7 | SmallMaskNet, no remix | | | | |
+| musdb7 | SmallMaskNet, remix | 3.28 | 7.57 | 3.50 | 8.44 |
+| musdb7 | **SmallMaskNet, no remix** | **4.09** | **8.18** | 4.06 | 8.94 |
 | musdb7_phone | Mixture (reference) | 0.92 | −0.92 | 0.35 | −0.35 |
 | musdb7_phone | Benchmark_CentreChannel | 1.30 | 0.21 | 0.60 | 0.04 |
 | musdb7_phone | HQ 3 | 10.47 | 8.82 | 9.08 | 8.25 |
-| musdb7_phone | SmallMaskNet, remix | | | | |
-| musdb7_phone | SmallMaskNet, no remix | | | | |
+| musdb7_phone | SmallMaskNet, remix | 4.74 | 3.24 | 4.07 | 3.57 |
+| musdb7_phone | **SmallMaskNet, no remix** | **5.80** | **3.76** | 4.74 | 4.26 |
 
-Choose between variants on validation only. Report the test columns once,
-at the end.
+Variants are compared on validation only. The test columns are there for
+reporting.
+
+![Training and validation loss of the four runs](../results/task3_small_nn_losses.png)
+
+**The small network beats the benchmark on every validation clip**, on both
+datasets, but stays far below HQ 3: by 6 dB on the accompaniment of clean
+audio, by 5 dB on phone audio.
+
+**Training without remix is better.** It beats remix on 13 of the 14
+validation clips on musdb7 (median difference +0.62 dB) and on 12 of 14 on
+musdb7_phone (+0.43 dB). T3-09 therefore uses the no-remix models. Possible
+reasons, not tested separately:
+
+- **Remixed songs are not realistic.** The vocals and accompaniment come from
+  different songs, so they share neither key, tempo nor level. On
+  musdb7_phone they also come from two different simulated rooms. The
+  validation clips are real songs.
+- **There is little overfitting to fix.** Remix adds variety, which helps a
+  model that memorises its training songs. With 37,746 parameters, this one
+  is more likely limited by its size.
+
+The losses agree: averaged over the last 10 evaluations, remix has a lower
+training loss than no remix but a higher validation loss, on both datasets.
+There is one run per variant, so the size of the gap is uncertain.
+
+Over the last 1,000 steps the validation loss was still falling slowly in
+every run except musdb7 with remix, so longer runs might gain a little more.
 
 ## Fine-tuning HQ 3 on degraded audio (T3-10)
 

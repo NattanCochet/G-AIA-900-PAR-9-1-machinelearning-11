@@ -934,7 +934,7 @@ Section 8 of `task3_uvr/colab_train.ipynb`:
 1. Upload `UVR-MDX-NET-Inst_HQ_3.onnx` once to
    `ml_tek5_checkpoints/task3/models/`. The data zip from T3-08 is already
    in `ml_tek5_checkpoints/task3/`.
-2. Push the T3-10 branch; `BRANCH` in section 3 points to it.
+2. Push the branch that `BRANCH` names in section 3 of the notebook.
 3. Runtime: T4 GPU. Run sections 1-5, then section 8: the first cell checks
    the model file and the GPU. The second installs onnxruntime 1.13.1 in a
    Python 3.10 environment with `uv`. The third defines `finetune()`
@@ -1017,3 +1017,46 @@ original HQ 3 on musdb7_phone. Those rows come from T3-07 (PR #26).
 For reference, HQ 3 on `musdb7_narrowband` (T3-07): vocals 8.60,
 accompaniment 6.08. Choose settings on validation only. Report the test SDR
 once, for the final model.
+
+## Exploring fine-tuning settings (T3-11)
+
+In T3-10, the gain on phone audio was made in the first 200 steps, then
+stopped. T3-11 tests two possible reasons:
+
+- **lr 1e-6 is too low** (runs A and B use 1e-5);
+- **there are too few training clips** (run C turns remix on, which makes new
+  mixtures from the same 80 clips).
+
+### Runs
+
+All runs train on `musdb7_phone` with batch 2 and a 100-step warmup. They are
+in section 9 of `task3_uvr/colab_train.ipynb`, one cell per run. Each run's
+settings are in its name, for example
+`HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix`, so no run
+overwrites another.
+
+Median accompaniment SDR in dB on the 14 validation clips. The change in
+brackets is against the original HQ 3.
+
+| Run | lr | Steps | Frozen | Remix | Time on a T4 | Phone | Clean | Phone clips improved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Original HQ 3 | | | | | | 8.82 | 14.26 | |
+| T3-10 | 1e-6 | 2,000 | none | off | 64 min (training only) | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 |
+| A | 1e-5 | 1,000 | none | off | about 50 min (estimate) | | | |
+| B | 1e-5 | 1,000 | encoder | off | at most 50 min (estimate) | | | |
+| C, if time is left | 1e-6 | 2,000 | none | on | about 1 h 25 min (estimate) | | | |
+
+The issue asks for at least 4 variants: T3-10, A, B and C.
+
+### Choosing the best model
+
+On validation only; the test set is never used to choose.
+
+1. Discard the runs whose clean accompaniment drops by more than about 0.2 dB
+   from the original HQ 3 (14.26 dB).
+2. Among the others, take the highest phone accompaniment SDR.
+3. If two runs are close, prefer the one that improves more clips: in T3-10, a
+   few clips carried the gain.
+
+The last cell of section 9 prints this comparison. The test SDR is measured
+once, for the chosen model.

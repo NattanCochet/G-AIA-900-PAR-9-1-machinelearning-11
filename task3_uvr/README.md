@@ -721,10 +721,10 @@ checkpoint.
 Four runs of 4,000 steps (batch 8, seed 0) on a Colab GPU, about 15 min of
 training each. Median global SDR in dB against each dataset's own stems, so
 that the rows compare within one dataset. The reference rows come from T3-07
-(`results/task3_reference_scores.json`). With accompaniment = mixture − vocals, **the gain of one stem over the
-mixture reference equals the raw SDR of the other stem**, as T3-07 showed:
-both stems have the same error signal. The accompaniment column is
-therefore also the vocal gain over doing nothing.
+(`results/task3_reference_scores.json`). With accompaniment = mixture −
+vocals, **the gain of one stem over the mixture reference equals the raw SDR
+of the other stem**, as T3-07 showed: both stems have the same error signal.
+The accompaniment column is therefore also the vocal gain over doing nothing.
 
 | Dataset | Model | Validation vocals | Validation accompaniment | Test vocals | Test accompaniment |
 | --- | --- | --- | --- | --- | --- |
@@ -973,16 +973,46 @@ week, sessions of up to 12 hours. The notebook's Drive cells do not apply:
 
 ### Results
 
-To fill after the GPU run. Median global SDR on the 14 validation clips,
-in dB, against each dataset's own stems. "Before" is the original HQ 3,
-from T3-07.
+One run on musdb7_phone on a Colab GPU: lr 1e-6, batch 2, 2,000 steps, 64 min
+of training (1.9 s per step) and 10.8 GB of GPU memory at peak. The exported
+model passes the onnxruntime 1.13.1 check.
 
-| Data | Stem | HQ 3 (before) | Fine-tuned on musdb7_phone | Difference |
-| --- | --- | --- | --- | --- |
-| musdb7_phone | vocals | 10.47 | | |
-| musdb7_phone | accompaniment | 8.82 | | |
-| musdb7 (clean) | vocals | 10.57 | | |
-| musdb7 (clean) | accompaniment | 14.26 | | |
+Global SDR on the 14 validation clips, in dB, against each dataset's own
+stems. "Before" is the original HQ 3, with the same medians as in T3-07. Two
+differences are reported because they do not say the same thing: between the
+two medians, and the median over clips of each clip's own change (paired).
+
+| Data | Stem | HQ 3 (before) | Fine-tuned on musdb7_phone | Difference of medians | Paired difference, median (mean) | Clips improved |
+| --- | --- | --- | --- | --- | --- | --- |
+| musdb7_phone | vocals | 10.47 | 10.89 | +0.43 | +0.10 (+0.77) | 10/14 |
+| musdb7_phone | accompaniment | 8.82 | **9.26** | +0.45 | +0.10 (+0.77) | 10/14 |
+| musdb7 (clean) | vocals | 10.57 | 10.46 | −0.11 | +0.01 (+0.17) | 8/14 |
+| musdb7 (clean) | accompaniment | 14.26 | 14.20 | −0.06 | +0.01 (+0.17) | 8/14 |
+
+![Training and validation loss of the fine-tuning](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06.png)
+
+**On phone audio, the gain comes from a few clips.** The median accompaniment
+SDR rises by 0.45 dB, but the typical clip gains only 0.10 dB. Five clips
+carry the gain: Giselle - Moss (+5.4 dB), Sweet Lights - You Let Me Down
+(+2.1), Young Griffo - Pennies (+1.4), Alexander Ross - Velvet Curtain (+1.2)
+and Skelpolu - Human Mistakes (+0.8). The other nine change by at most
+0.31 dB, up or down.
+
+**On clean audio, the model forgets almost nothing.** The accompaniment median
+falls by 0.06 dB. No clip loses more than 0.4 dB, and two gain more than 1 dB.
+
+**The gain is made in the first 200 steps, then plateaus.** Three quarters of
+the total drop in phone validation loss happens by step 200, and the
+validation SDR barely moves afterwards. This run alone does not explain why.
+T3-11 tests two hypotheses:
+
+- **The learning rate is too low.** At 1e-6 the weights may barely move after
+  the first steps.
+- **There are too few training clips** (80), so more steps on the same audio
+  bring nothing new.
+
+To rebuild the table with `finetune_report`, the per-clip CSV needs the
+original HQ 3 on musdb7_phone. Those rows come from T3-07 (PR #26).
 
 For reference, HQ 3 on `musdb7_narrowband` (T3-07): vocals 8.60,
 accompaniment 6.08. Choose settings on validation only. Report the test SDR

@@ -1128,4 +1128,39 @@ The numbers are in `results/task3_small_nn_gui.json`.
 per clip, with 0.5 s of silence between the parts: the mixture, then the vocals
 of the benchmark, of the small network and of HQ 3.
 
-To fill after listening.
+These are the subjective impressions of one listener, on one clip.
+
+**Clean file:**
+
+1. Mixture: fine.
+2. Benchmark vocals: quieter than the mixture, and the instruments are still
+   there.
+3. Small-network vocals: muffled, as if the singer were in another room.
+4. HQ 3 vocals: no instruments audible, and almost as loud as the benchmark
+   part. Since the instruments are gone, the voice stands out.
+
+**Phone file:** every part sounds worse than in the clean file, and
+instruments can be heard in all of them.
+
+- Instruments, from loudest to quietest: mixture, benchmark, HQ 3, small
+  network. The small network leaves the fewest instruments here, but it sounds
+  the worst.
+- Overall listening quality follows the same order, best first: mixture,
+  benchmark, HQ 3, small network.
+
+**Overall preference, both files:** mixture, then benchmark vocals, then HQ 3
+vocals, then small-network vocals.
+
+#### Why the ear and the SDR disagree
+
+By SDR, HQ 3 beats the small network, which beats the benchmark. By ear, the
+benchmark comes first and the small network last.
+
+The global SDR puts two kinds of error in one number: **interference**
+(instruments left in) and **artifacts** (a damaged voice). The benchmark leaves
+instruments in but keeps the full-band voice. The small network's mask removes
+more of them but muffles the voice, which the ear tolerates badly. This is why
+the subject asks for audio excerpts in addition to a score.
+
+A possible extension is museval, whose SIR (interference) and SAR (artifacts)
+would separate the two. It was not run here.

@@ -1132,7 +1132,7 @@ UVR hash `0df5b48dc3f0281d0f026fd53d63918d`, with HQ 3's settings in
 `model_data/0df5b48dc3f0281d0f026fd53d63918d.json`. The ONNX file and its
 settings are on Drive in `ml_tek5_checkpoints/task3/finetune/`; T3-12 uses a
 local copy in `task3_uvr/artifacts/finetune/` (git-ignored). Its test SDR is
-measured once, in T3-12.
+measured once, in T3-13.
 
 ## Small network in the GUI (T3-09)
 

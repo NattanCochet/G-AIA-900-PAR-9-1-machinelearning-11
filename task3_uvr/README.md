@@ -1036,17 +1036,25 @@ settings are in its name, for example
 overwrites another.
 
 Median accompaniment SDR in dB on the 14 validation clips. The change in
-brackets is against the original HQ 3.
+brackets is against the original HQ 3. "Clips improved" counts the clips
+whose SDR is higher than with the original HQ 3.
 
-| Run | lr | Steps | Frozen | Remix | Time on a T4 | Phone | Clean | Phone clips improved |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Original HQ 3 | | | | | | 8.82 | 14.26 | |
-| T3-10 | 1e-6 | 2,000 | none | off | 64 min (training only) | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 |
-| A | 1e-5 | 1,000 | none | off | about 50 min (estimate) | | | |
-| B | 1e-5 | 1,000 | encoder | off | at most 50 min (estimate) | | | |
-| C, if time is left | 1e-6 | 2,000 | none | on | about 1 h 25 min (estimate) | | | |
+| Run | lr | Steps | Frozen | Remix | Training time | Phone | Clean | Phone clips improved | Clean clips improved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Original HQ 3 | | | | | | 8.82 | 14.26 | | |
+| T3-10 | 1e-6 | 2,000 | none | off | 64 min | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 | 8/14 |
+| A | 1e-5 | 1,000 | none | off | 28 min | 9.24 (+0.42) | 14.08 (−0.19) | 8/14 | 4/14 |
+| B | 1e-5 | 1,000 | encoder | off | 18 min | 9.09 (+0.28) | 14.06 (−0.20) | 9/14 | 4/14 |
+| **C** | 1e-6 | 2,000 | none | on | 56 min | **9.33 (+0.51)** | 14.20 (−0.06) | **11/14** | 6/14 |
 
-The issue asks for at least 4 variants: T3-10, A, B and C.
+The training time is measured (`train_seconds` in `task3_finetune.json`). It
+counts the training steps only, without validation, checkpoints, export or
+SDR.
+All runs used one Colab GPU, but **the GPU model was not recorded**, and the
+step time differs between sessions (1.9 s per step for T3-10, 1.7 s for A
+and C). GPU memory at peak was 10.8 GB, and 7.1 GB for B. The issue asks for
+at least 4 variants: T3-10, A, B and C. Every exported model passes the
+onnxruntime 1.13.1 check.
 
 ### Choosing the best model
 

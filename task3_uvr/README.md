@@ -1231,3 +1231,101 @@ is why the subject asks for audio excerpts in addition to a score.
 
 A possible extension is museval, whose SIR (interference) and SAR (artifacts)
 would separate the two. It was not run here.
+
+## Fine-tuned model in the GUI (T3-12)
+
+The model chosen in T3-11, run C
+(`HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx`, UVR
+hash `0df5b48dc3f0281d0f026fd53d63918d`), runs in UVR like any other MDX-Net
+model. It is already exported to ONNX (T3-10's `finetune`) and passes the
+onnxruntime 1.13.1 check.
+
+### Compensate
+
+UVR multiplies the model's output by `compensate` (1.022 for HQ 3).
+Fine-tuning may change the output's scale, so the factor is measured again,
+on the 14 validation clips:
+
+```bash
+uv run python -m task3_uvr.measure_compensate --dataset musdb7_phone
+uv run python -m task3_uvr.measure_compensate --dataset musdb7
+uv run python -m task3_uvr.measure_compensate --dataset musdb7 --model <UVR>/models/MDX_Net_Models/UVR-MDX-NET-Inst_HQ_3.onnx
+```
+
+The model runs as in UVR with compensate 1. Both stems' SDR then has a
+closed form in the factor, so a fine grid costs nothing. The factor measured
+is the one with the **highest mean SDR over the clips**. Two others are
+reported: the median of each clip's best factor, and the pooled
+least-squares factor, which the loudest clips dominate.
+
+Median accompaniment SDR in dB at each factor; in brackets, the median over
+clips of each clip's change from 1.022, and the clips that improve.
+
+| Model, audio | 1.022 | Best mean SDR | Median of the clips' best | Pooled least squares |
+| --- | --- | --- | --- | --- |
+| C, phone | 9.33 | 0.991: 9.30 (+0.004, 7/14) | 1.002: 9.32 (+0.011, 8/14) | 0.945: 9.14 (−0.112, 5/14) |
+| C, clean | 14.20 | 1.015: 14.21 (+0.004, 9/14) | 1.017: 14.21 (+0.004, 9/14) | 1.007: 14.21 (−0.007, 5/14) |
+| HQ 3, clean | 14.26 | 1.016: 14.27 (+0.000, 7/14) | 1.019: 14.26 (+0.001, 10/14) | 1.000: 14.25 (−0.034, 4/14) |
+
+On HQ 3 the method finds 1.016-1.019, close to UVR's 1.022, which supports
+it. For C, every factor tried changes the SDR by at most 0.03 dB, and 1.022
+keeps the best phone median. **Compensate stays at 1.022**, so C's settings
+are exactly HQ 3's, the value it was trained with (the loss uses
+compensate × output). The numbers are in
+`results/task3_finetune_compensate.json`.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_finetuned --uvr-dir <UVR>
+```
+
+It copies the ONNX file from `task3_uvr/artifacts/finetune/` and its settings
+(`model_data/<hash>.json`) with the same rules as `install_small_nn` (shared
+code: `task3_uvr/uvr_install.py`). No file is ever replaced, the settings must
+be HQ 3's, and a model with HQ 3's own hash is refused. In our UVR folder, it
+added exactly these two files; the other 23, HQ 3 and `model_data.json`
+included, are byte for byte the same.
+
+### Process a clip
+
+As for the small network (T3-09): MDX-Net, Segment Size 256, Overlap Default,
+GPU Conversion off, WAV PCM_16, Model Test Mode on. The input is
+`musdb7_phone/test/Al James - Schoolboy Facination/mixture.wav`, processed
+once with `HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000` and
+once with UVR-MDX-NET Inst HQ 3, into one output folder outside the
+repository.
+
+### Comparison with the pipeline and HQ 3
+
+```bash
+uv run python -m task3_uvr.finetune_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The fine-tuned model works the same inside UVR.** For both models, the
+GUI's 16-bit output differs from our pipeline's by at most 1 LSB, on at most
+591 of the 600,064 samples of a stem (SDR against the GUI ≥ 90 dB). The GUI
+gives the same SDR as the pipeline to 0.01 dB.
+
+SDR in dB against the clip's own phone stems, on this one test clip (for
+illustration, not for choosing a model):
+
+| Audio | Model | Vocals | Accompaniment |
+| --- | --- | --- | --- |
+| Phone | HQ 3 | 9.39 | 7.42 |
+| Phone | Fine-tuned (C) | **9.54** | **7.57** |
+
+The fine-tuned model gains 0.15 dB on both stems, in line with its
+validation gain. The HQ 3 row matches T3-09's. The numbers are in
+`results/task3_finetune_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_finetune/Al James - Schoolboy Facination - phone -
+compare.wav` (not versioned) has, with 0.5 s of silence between the parts:
+
+1. the phone mixture;
+2. HQ 3 vocals;
+3. fine-tuned (C) vocals.
+
+To fill after listening.

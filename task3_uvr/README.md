@@ -1043,17 +1043,25 @@ settings are in its name, for example
 overwrites another.
 
 Median accompaniment SDR in dB on the 14 validation clips. The change in
-brackets is against the original HQ 3.
+brackets is against the original HQ 3. "Clips improved" counts the clips
+whose SDR is higher than with the original HQ 3.
 
-| Run | lr | Steps | Frozen | Remix | Time on a T4 | Phone | Clean | Phone clips improved |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Original HQ 3 | | | | | | 8.82 | 14.26 | |
-| T3-10 | 1e-6 | 2,000 | none | off | 64 min (training only) | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 |
-| A | 1e-5 | 1,000 | none | off | about 50 min (estimate) | | | |
-| B | 1e-5 | 1,000 | encoder | off | at most 50 min (estimate) | | | |
-| C, if time is left | 1e-6 | 2,000 | none | on | about 1 h 25 min (estimate) | | | |
+| Run | lr | Steps | Frozen | Remix | Training time | Phone | Clean | Phone clips improved | Clean clips improved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Original HQ 3 | | | | | | 8.82 | 14.26 | | |
+| T3-10 | 1e-6 | 2,000 | none | off | 64 min | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 | 8/14 |
+| A | 1e-5 | 1,000 | none | off | 28 min | 9.24 (+0.42) | 14.08 (−0.19) | 8/14 | 4/14 |
+| B | 1e-5 | 1,000 | encoder | off | 18 min | 9.09 (+0.28) | 14.06 (−0.20) | 9/14 | 4/14 |
+| **C** | 1e-6 | 2,000 | none | on | 56 min | **9.33 (+0.51)** | 14.20 (−0.06) | **11/14** | 6/14 |
 
-The issue asks for at least 4 variants: T3-10, A, B and C.
+The training time is measured (`train_seconds` in `task3_finetune.json`). It
+counts the training steps only, without validation, checkpoints, export or
+SDR.
+All runs used one Colab GPU, but **the GPU model was not recorded**, and the
+step time differs between sessions (1.9 s per step for T3-10, 1.7 s for A
+and C). GPU memory at peak was 10.8 GB, and 7.1 GB for B. The issue asks for
+at least 4 variants: T3-10, A, B and C. Every exported model passes the
+onnxruntime 1.13.1 check.
 
 ### Choosing the best model
 
@@ -1067,6 +1075,64 @@ On validation only; the test set is never used to choose.
 
 The last cell of section 9 prints this comparison. The test SDR is measured
 once, for the chosen model.
+
+### Results
+
+Rule 1 keeps every run: A (−0.19 dB) and B (−0.20 dB) are right at the
+limit, T3-10 and C lose 0.06 dB. Rule 2 picks **C**, which also improves the
+most phone clips (11/14), so rule 3 agrees.
+
+The medians hide how close the runs are. Below, each run is compared with
+T3-10 clip by clip: the median over the 14 validation clips of each clip's
+change in accompaniment SDR, in dB, with the mean in brackets.
+
+| Run | Phone vs T3-10 | Phone clips better than T3-10 | Clean vs T3-10 | Clean clips better than T3-10 |
+| --- | --- | --- | --- | --- |
+| A (lr 1e-5) | −0.03 (−0.03) | 6/14 | −0.11 (+0.02) | 4/14 |
+| B (lr 1e-5, encoder frozen) | −0.17 (−0.22) | 5/14 | −0.13 (−0.18) | 3/14 |
+| C (remix) | +0.03 (+0.05) | 8/14 | +0.15 (+0.24) | 10/14 |
+
+![Training and validation loss of run A](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix.png)
+
+![Training and validation loss of run B](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix.png)
+
+![Training and validation loss of run C](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix.png)
+
+**"lr 1e-6 is too low" is not supported.** At lr 1e-5, A does not beat
+T3-10 on phone audio (−0.03 dB, better on 6 of 14 clips) and it hurts clean
+audio: only 4 of 14 clean clips improve on the original HQ 3. Its phone
+validation loss is lowest around steps 200-400, then rises a little, so a
+larger lr reaches the same plateau and then drifts.
+
+**Freezing the encoder does not protect clean audio.** B loses as much on
+clean audio as A (4 of 14 clips improved), and its phone median is the lowest
+of the four runs (9.09 dB). It does save about a third of the GPU memory (7.1 GB instead of 10.8 GB) and of
+the time per step (1.1 s instead of 1.7 s).
+
+**"Too few training clips" is only weakly supported.** Remix (C) gives the
+best phone median, but clip by clip it only ties T3-10 on phone audio
+(+0.03 dB, better on 8 of 14 clips). Its clearest benefit is on clean audio:
++0.15 dB over T3-10, better on 10 of 14 clips. Its validation loss also
+flattens after about 400 steps, as in T3-10.
+
+**The differences are small.** Clip by clip, no run differs from T3-10 by
+more than 0.2 dB (median), on 14 clips and with one run per setting, so these
+trends are suggestive, not proven.
+
+**Remix hurt the small network trained from scratch (T3-08) but helps
+fine-tuning**, mostly by protecting clean audio. One possible reason, not
+tested: HQ 3 has already learned real songs, so the unrealistic remixed
+songs add variety without having to teach the model what a song sounds
+like.
+
+### Chosen model for T3-12
+
+Run C: `HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx`,
+UVR hash `0df5b48dc3f0281d0f026fd53d63918d`, with HQ 3's settings in
+`model_data/0df5b48dc3f0281d0f026fd53d63918d.json`. The ONNX file and its
+settings are on Drive in `ml_tek5_checkpoints/task3/finetune/`; T3-12 uses a
+local copy in `task3_uvr/artifacts/finetune/` (git-ignored). Its test SDR is
+measured once, in T3-12.
 
 ## Small network in the GUI (T3-09)
 

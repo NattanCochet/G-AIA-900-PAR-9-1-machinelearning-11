@@ -326,5 +326,96 @@
       "pandas": "3.1.1",
       "soundfile": "0.14.0"
     }
+  },
+  "excerpts": {
+    "clips": [
+      "AM Contra - Heart Peripheral",
+      "Al James - Schoolboy Facination",
+      "Angels In Amplifiers - I'm Alright"
+    ],
+    "folder": "task3_uvr/artifacts/excerpts/final_test",
+    "files": [
+      {
+        "file": "AM Contra - Heart Peripheral - clean - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_noremix"
+        ]
+      },
+      {
+        "file": "Al James - Schoolboy Facination - clean - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_noremix"
+        ]
+      },
+      {
+        "file": "Angels In Amplifiers - I'm Alright - clean - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_noremix"
+        ]
+      },
+      {
+        "file": "AM Contra - Heart Peripheral - phone - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      },
+      {
+        "file": "Al James - Schoolboy Facination - phone - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      },
+      {
+        "file": "Angels In Amplifiers - I'm Alright - phone - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      },
+      {
+        "file": "AM Contra - Heart Peripheral - narrowband - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      },
+      {
+        "file": "Al James - Schoolboy Facination - narrowband - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      },
+      {
+        "file": "Angels In Amplifiers - I'm Alright - narrowband - compare.wav",
+        "order": [
+          "mixture",
+          "UVR-MDX-NET-Inst_HQ_3",
+          "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "SmallMaskNet_musdb7_phone_noremix"
+        ]
+      }
+    ]
   }
 }

@@ -1452,4 +1452,42 @@ again on these clips to make the audio only; no SDR was computed from it.
 
 ### What one hears
 
-To fill after listening.
+Parts: 1 mixture, 2 HQ 3 vocals, 3 C vocals, 4 small-network vocals.
+
+**Al James - Schoolboy Facination**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 no instruments,
+  slightly quieter than part 2. 4 very quiet, but all the elements can be
+  heard.
+- Phone: 1 good. 2 slightly quieter, no instruments. 3 similar to part 2.
+  4 quieter than the others, instruments audible in the background.
+- Narrowband: 1 slightly better than part 4 of the clean file. 2 no
+  instruments, slightly quieter, and it cuts out at the word
+  "classification". 3 no instruments, slightly quieter than part 2, and it
+  cuts out at "classification". 4 very quiet, percussion barely audible.
+
+**AM Contra - Heart Peripheral**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Angels In Amplifiers - I'm Alright**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Overall**
+
+- My listening preference is clean, then phone, then narrowband.
+- In general, parts 2 and 3 seem quieter than part 1. They probably are
+  slightly quieter, because the instruments are gone, so the song feels less
+  powerful.
+- HQ 3 (part 2) and C (part 3) sound similar on every file.

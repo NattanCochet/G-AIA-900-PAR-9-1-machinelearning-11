@@ -1491,3 +1491,24 @@ Parts: 1 mixture, 2 HQ 3 vocals, 3 C vocals, 4 small-network vocals.
   slightly quieter, because the instruments are gone, so the song feels less
   powerful.
 - HQ 3 (part 2) and C (part 3) sound similar on every file.
+
+### Conclusion
+
+- **Degradation hurts HQ 3.** Its median accompaniment SDR on test falls from
+  14.66 dB (clean) to 8.25 dB (phone) and 5.52 dB (narrowband).
+- **The small network trained from scratch** (37,746 parameters) beats the
+  mixture reference and the benchmark on every audio type, on both stems, but
+  stays 2.5 to 5.7 dB of accompaniment below HQ 3 (8.94 vs 14.66 clean, 4.26
+  vs 8.25 phone, 2.98 vs 5.52 narrowband). By ear it muffles the voice (T3-09)
+  and sounds very quiet (T3-13); see "Why the ear and the SDR disagree".
+- **Fine-tuning HQ 3 on phone audio (run C)** is level with HQ 3 on clean
+  audio (paired median −0.04 dB, 20/50 clips improved) and better on phone
+  (+0.22 dB, 42/50) and narrowband audio (+0.36 dB, 45/50), although it never
+  saw narrowband audio in training. The gains are small: under 1 dB between
+  medians (+0.71 phone, +0.84 narrowband). By ear, HQ 3 and C sound similar
+  on every excerpt.
+- **Limits:** one source model (HQ 3); fine-tuning on phone audio only, so
+  the degradation variant was not compared for fine-tuning (T3-11); full
+  MUSDB18 or another source model not tried; only 14 validation clips; the
+  global SDR mixes interference and artifacts (SIR and SAR not measured); one
+  listener, on 6.8 s clips.

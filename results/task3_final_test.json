@@ -1,0 +1,19 @@
+{
+  "narrowband_small_network": {
+    "chosen": "SmallMaskNet_musdb7_phone_noremix",
+    "other": "SmallMaskNet_musdb7_noremix",
+    "median_accompaniment_db": {
+      "SmallMaskNet_musdb7_noremix": 1.1238270401138801,
+      "SmallMaskNet_musdb7_phone_noremix": 2.8060442692633387
+    },
+    "paired_chosen_minus_other": {
+      "median_difference_db": 2.0234018372474813,
+      "mean_difference_db": 1.7930628846336114,
+      "n_improved": 12,
+      "n_clips": 14
+    },
+    "dataset": "musdb7_narrowband",
+    "split": "validation",
+    "rule": "higher median accompaniment SDR (T3-08); paired comparison agrees"
+  }
+}

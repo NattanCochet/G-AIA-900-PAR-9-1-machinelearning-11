@@ -15,5 +15,316 @@
     "dataset": "musdb7_narrowband",
     "split": "validation",
     "rule": "higher median accompaniment SDR (T3-08); paired comparison agrees"
+  },
+  "final": {
+    "split": "test",
+    "datasets": {
+      "musdb7": {
+        "label": "clean",
+        "n_clips": 50,
+        "models": {
+          "mixture (reference)": {
+            "model": "mixture",
+            "model_hash": "",
+            "source": "T3-04",
+            "measured_on": [
+              "2026-11-13"
+            ],
+            "median_db": {
+              "vocals": -4.492485386324036,
+              "accompaniment": 4.492485386324036
+            },
+            "mean_db": {
+              "vocals": -5.1981351275098095,
+              "accompaniment": 5.198135127509809
+            }
+          },
+          "benchmark": {
+            "model": "Benchmark_CentreChannel",
+            "model_hash": "f01b94fa57838f02fa167d9cfce6ebd5",
+            "source": "T3-04",
+            "measured_on": [
+              "2026-11-13"
+            ],
+            "median_db": {
+              "vocals": -4.097016121285636,
+              "accompaniment": 0.29628524841865167
+            },
+            "mean_db": {
+              "vocals": -4.843394387911773,
+              "accompaniment": 0.35474073969708475
+            }
+          },
+          "small network": {
+            "model": "SmallMaskNet_musdb7_noremix",
+            "model_hash": "5c2d8fa09fa5929168b77a851f29e3dc",
+            "source": "T3-08",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 4.064770937467971,
+              "accompaniment": 8.944221468654652
+            },
+            "mean_db": {
+              "vocals": 3.707703253760108,
+              "accompaniment": 8.905838381423512
+            }
+          },
+          "HQ 3": {
+            "model": "UVR-MDX-NET-Inst_HQ_3",
+            "model_hash": "55657dd70583b0fedfba5f67df11d711",
+            "source": "T3-04",
+            "measured_on": [
+              "2026-11-13"
+            ],
+            "median_db": {
+              "vocals": 10.150310106995267,
+              "accompaniment": 14.655055070159714
+            },
+            "mean_db": {
+              "vocals": 9.611674544122781,
+              "accompaniment": 14.80980967188364
+            }
+          },
+          "fine-tuned HQ 3 (C)": {
+            "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+            "model_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+            "source": "T3-13",
+            "measured_on": [
+              "2026-12-07"
+            ],
+            "median_db": {
+              "vocals": 10.028324277239644,
+              "accompaniment": 14.59480015167892
+            },
+            "mean_db": {
+              "vocals": 9.591707385784371,
+              "accompaniment": 14.789842513655815
+            }
+          }
+        },
+        "c_minus_hq3": {
+          "vocals": {
+            "median_difference_db": -0.039170795197531305,
+            "mean_difference_db": -0.01996715833840996,
+            "n_improved": 20,
+            "n_clips": 50
+          },
+          "accompaniment": {
+            "median_difference_db": -0.03917079442176252,
+            "mean_difference_db": -0.019967158227827807,
+            "n_improved": 20,
+            "n_clips": 50
+          }
+        }
+      },
+      "musdb7_phone": {
+        "label": "phone",
+        "n_clips": 50,
+        "models": {
+          "mixture (reference)": {
+            "model": "mixture",
+            "model_hash": "",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 0.3521194208446038,
+              "accompaniment": -0.3521196823337291
+            },
+            "mean_db": {
+              "vocals": 0.014798515384599406,
+              "accompaniment": -0.014798853315614681
+            }
+          },
+          "benchmark": {
+            "model": "Benchmark_CentreChannel",
+            "model_hash": "f01b94fa57838f02fa167d9cfce6ebd5",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 0.5996629453061859,
+              "accompaniment": 0.04486880738136609
+            },
+            "mean_db": {
+              "vocals": 0.0360085186334965,
+              "accompaniment": 0.021210931989998176
+            }
+          },
+          "small network": {
+            "model": "SmallMaskNet_musdb7_phone_noremix",
+            "model_hash": "46c8b70fbfdb4a24d77d5ae65f511f51",
+            "source": "T3-08",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 4.738508779697617,
+              "accompaniment": 4.255401038442196
+            },
+            "mean_db": {
+              "vocals": 4.193059588318989,
+              "accompaniment": 4.178262639845998
+            }
+          },
+          "HQ 3": {
+            "model": "UVR-MDX-NET-Inst_HQ_3",
+            "model_hash": "55657dd70583b0fedfba5f67df11d711",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 9.081032243194898,
+              "accompaniment": 8.248152062431563
+            },
+            "mean_db": {
+              "vocals": 8.400223463754383,
+              "accompaniment": 8.385412886526886
+            }
+          },
+          "fine-tuned HQ 3 (C)": {
+            "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+            "model_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+            "source": "T3-13",
+            "measured_on": [
+              "2026-12-07"
+            ],
+            "median_db": {
+              "vocals": 9.57858519725294,
+              "accompaniment": 8.961248469551302
+            },
+            "mean_db": {
+              "vocals": 9.016876119551661,
+              "accompaniment": 9.00208154201401
+            }
+          }
+        },
+        "c_minus_hq3": {
+          "vocals": {
+            "median_difference_db": 0.21813050827566238,
+            "mean_difference_db": 0.6166526557972766,
+            "n_improved": 42,
+            "n_clips": 50
+          },
+          "accompaniment": {
+            "median_difference_db": 0.2181693395374551,
+            "mean_difference_db": 0.616668655487123,
+            "n_improved": 42,
+            "n_clips": 50
+          }
+        }
+      },
+      "musdb7_narrowband": {
+        "label": "narrowband",
+        "n_clips": 50,
+        "models": {
+          "mixture (reference)": {
+            "model": "mixture",
+            "model_hash": "",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 1.517922490398691,
+              "accompaniment": -1.5179215744095675
+            },
+            "mean_db": {
+              "vocals": 1.1527221017841223,
+              "accompaniment": -1.1527219333862728
+            }
+          },
+          "benchmark": {
+            "model": "Benchmark_CentreChannel",
+            "model_hash": "f01b94fa57838f02fa167d9cfce6ebd5",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 0.9545488254146085,
+              "accompaniment": -0.5705155243745582
+            },
+            "mean_db": {
+              "vocals": 0.49483150582691293,
+              "accompaniment": -0.6578897928511666
+            }
+          },
+          "small network": {
+            "model": "SmallMaskNet_musdb7_phone_noremix",
+            "model_hash": "46c8b70fbfdb4a24d77d5ae65f511f51",
+            "source": "T3-13",
+            "measured_on": [
+              "2026-12-07"
+            ],
+            "median_db": {
+              "vocals": 4.527991014203064,
+              "accompaniment": 2.9837779194139675
+            },
+            "mean_db": {
+              "vocals": 4.291218005524986,
+              "accompaniment": 3.138496890712153
+            }
+          },
+          "HQ 3": {
+            "model": "UVR-MDX-NET-Inst_HQ_3",
+            "model_hash": "55657dd70583b0fedfba5f67df11d711",
+            "source": "T3-07",
+            "measured_on": [
+              "2026-11-27"
+            ],
+            "median_db": {
+              "vocals": 6.646749747379958,
+              "accompaniment": 5.5243014132707104
+            },
+            "mean_db": {
+              "vocals": 6.657512406805559,
+              "accompaniment": 5.504781855780013
+            }
+          },
+          "fine-tuned HQ 3 (C)": {
+            "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+            "model_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+            "source": "T3-13",
+            "measured_on": [
+              "2026-12-07"
+            ],
+            "median_db": {
+              "vocals": 7.737951842026709,
+              "accompaniment": 6.360405187353733
+            },
+            "mean_db": {
+              "vocals": 7.445952392386025,
+              "accompaniment": 6.293235282006723
+            }
+          }
+        },
+        "c_minus_hq3": {
+          "vocals": {
+            "median_difference_db": 0.3627307380630671,
+            "mean_difference_db": 0.788439985580469,
+            "n_improved": 45,
+            "n_clips": 50
+          },
+          "accompaniment": {
+            "median_difference_db": 0.36274322165289563,
+            "mean_difference_db": 0.788453426226712,
+            "n_improved": 45,
+            "n_clips": 50
+          }
+        }
+      }
+    },
+    "versions": {
+      "onnxruntime": "1.31.1",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "soundfile": "0.14.0"
+    }
   }
 }

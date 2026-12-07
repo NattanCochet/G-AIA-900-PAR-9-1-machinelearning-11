@@ -1337,3 +1337,119 @@ compare.wav` (not versioned) has, with 0.5 s of silence between the parts:
 
 On this clip, C is 0.15 dB above HQ 3 by SDR, and the two sound almost the
 same.
+
+## Final results on the test set (T3-13)
+
+The models chosen on validation, on the 50 test clips of clean (musdb7),
+phone (musdb7_phone) and narrowband (musdb7_narrowband) audio.
+
+**The test set was used once, after the choices.** Each (model, dataset) pair
+was measured on the test set once, and every choice was made on validation,
+never on test: no remix for the small network (T3-08), the narrowband small
+network (below), and run C with its compensate (T3-11, T3-12). One test clip,
+"Al James - Schoolboy Facination", also served to check the GUI (T3-04, T3-09,
+T3-12), never to choose.
+
+### Where each test number comes from
+
+| Measured in | Pairs |
+| --- | --- |
+| T3-04 (2026-11-13) | mixture, benchmark and HQ 3 on clean audio |
+| T3-07 (2026-11-27, PR #26) | mixture, benchmark and HQ 3 on phone and narrowband audio |
+| T3-08 (2026-11-27) | the no-remix small networks on clean and phone audio |
+| T3-13 (2026-12-07) | C on the three datasets, the small network on narrowband audio |
+
+The T3-07 rows (600 per-clip rows) were copied unchanged from PR #26's
+`results/task3_sdr_clips.csv`, with an empty `variant`; they were not
+recomputed. `final_test measure` computes only the pairs that have no test rows
+and refuses a pair that has only some.
+
+### Narrowband small network (validation)
+
+No small network was trained on narrowband audio. The two no-remix networks
+ran on the 14 narrowband validation clips, with T3-08's rule (higher median
+accompaniment SDR, and the paired comparison must agree):
+
+| Small network | Median accompaniment SDR (dB) |
+| --- | --- |
+| SmallMaskNet_musdb7_noremix (clean-trained) | 1.12 |
+| **SmallMaskNet_musdb7_phone_noremix** (phone-trained) | **2.81** |
+
+The phone-trained network is better by +2.02 dB (paired median; mean +1.79),
+on 12 of the 14 clips. Only it ran on narrowband test.
+
+### Results
+
+Median global SDR in dB on the 50 test clips, against each dataset's own
+stems. The small network is the no-remix one trained on clean audio for
+clean data, and the phone-trained one for phone and narrowband data.
+
+| Audio | Model | Vocals | Accompaniment | Measured in |
+| --- | --- | --- | --- | --- |
+| clean | mixture (reference) | −4.49 | 4.49 | T3-04 |
+| clean | benchmark | −4.10 | 0.30 | T3-04 |
+| clean | small network (musdb7_noremix) | 4.06 | 8.94 | T3-08 |
+| clean | HQ 3 | 10.15 | 14.66 | T3-04 |
+| clean | fine-tuned HQ 3 (C) | 10.03 | 14.59 | T3-13 |
+| phone | mixture (reference) | 0.35 | −0.35 | T3-07 |
+| phone | benchmark | 0.60 | 0.04 | T3-07 |
+| phone | small network (musdb7_phone_noremix) | 4.74 | 4.26 | T3-08 |
+| phone | HQ 3 | 9.08 | 8.25 | T3-07 |
+| phone | fine-tuned HQ 3 (C) | 9.58 | 8.96 | T3-13 |
+| narrowband | mixture (reference) | 1.52 | −1.52 | T3-07 |
+| narrowband | benchmark | 0.95 | −0.57 | T3-07 |
+| narrowband | small network (musdb7_phone_noremix) | 4.53 | 2.98 | T3-13 |
+| narrowband | HQ 3 | 6.65 | 5.52 | T3-07 |
+| narrowband | fine-tuned HQ 3 (C) | 7.74 | 6.36 | T3-13 |
+
+![Median accompaniment SDR of each model on the test set, by audio](../results/task3_final_test.png)
+
+### C against HQ 3, clip by clip
+
+Median over the 50 test clips of each clip's change in SDR, C minus HQ 3, in
+dB (mean in brackets). The vocals and the accompaniment give the same
+differences: both stems share the same error signal.
+
+| Audio | Paired C − HQ 3, median (mean) | Clips improved |
+| --- | --- | --- |
+| clean | −0.04 (−0.02) | 20/50 |
+| phone | +0.22 (+0.62) | 42/50 |
+| narrowband | +0.36 (+0.79) | 45/50 |
+
+The numbers are in `results/task3_final_test.json` (models with their hashes,
+sources, medians and means, the paired comparison, package versions).
+
+### How to reproduce
+
+```bash
+uv run python -m task3_uvr.final_test choose-narrowband   # validation only
+uv run python -m task3_uvr.final_test measure             # test: missing pairs only
+uv run python -m task3_uvr.final_test report              # JSON and figure, no model run
+uv run python -m task3_uvr.final_test excerpts            # listening files
+```
+
+`measure` and `excerpts` run onnxruntime with 2 threads (`--threads`). On our
+laptop, under `systemd-run --user --scope -p MemoryMax=9G`, C took about 13 s
+per clip and 11 min per dataset, with a 3 GB memory peak. Run again, `measure`
+skips every pair already measured.
+
+### Excerpts
+
+`task3_uvr/artifacts/excerpts/final_test/` (not versioned) has one file per
+clip and audio: the mixture, then HQ 3 vocals, C vocals and small-network
+vocals, with 0.5 s of silence between the parts. Each part is the whole
+6.8 s clip. The clips are the first three test clips in sorted order, chosen
+without looking at their SDR:
+
+| Clip | Files |
+| --- | --- |
+| AM Contra - Heart Peripheral | `… - clean - compare.wav`, `… - phone - compare.wav`, `… - narrowband - compare.wav` |
+| Al James - Schoolboy Facination | same three |
+| Angels In Amplifiers - I'm Alright | same three |
+
+The small network is the same one as in the table for each audio. HQ 3 ran
+again on these clips to make the audio only; no SDR was computed from it.
+
+### What one hears
+
+To fill after listening.

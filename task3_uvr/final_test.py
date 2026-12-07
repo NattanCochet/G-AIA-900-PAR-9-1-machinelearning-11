@@ -75,7 +75,7 @@ FINETUNED = FINETUNED_PATH.stem
 FINETUNED_HASH = "0df5b48dc3f0281d0f026fd53d63918d"
 SMALL_NETS = {"musdb7": "SmallMaskNet_musdb7_noremix", "musdb7_phone": "SmallMaskNet_musdb7_phone_noremix"}
 VARIANTS = {FINETUNED: "onnx", **{name: "noremix" for name in SMALL_NETS.values()}}
-ROLES = ("mixture", "benchmark", "small network", "HQ 3", "fine-tuned HQ 3 (C)")
+ROLES = ("mixture (reference)", "benchmark", "small network", "HQ 3", "fine-tuned HQ 3 (C)")
 N_EXCERPT_CLIPS = 3
 
 
@@ -136,7 +136,7 @@ def excerpt_clips(names: list[str], n: int = N_EXCERPT_CLIPS) -> list[str]:
 
 def source_of(role: str, dataset: str) -> str:
     """The ticket whose run measured this test pair."""
-    if role in ("mixture", "benchmark", "HQ 3"):
+    if role in ("mixture (reference)", "benchmark", "HQ 3"):
         return "T3-04" if dataset == "musdb7" else "T3-07"
     if role == "small network":
         return "T3-13" if dataset == "musdb7_narrowband" else "T3-08"
@@ -316,8 +316,8 @@ def plot(summary: dict) -> None:
         pos = x + (i - 2) * width
         ax.bar(pos, values, width, color=color, edgecolor="white", linewidth=2, label=role, zorder=2)
         for p, v in zip(pos, values, strict=True):
-            ax.annotate(f"{v:.1f}", (p, v), xytext=(0, 5 if v >= 0 else -5), textcoords="offset points",
-                        ha="center", va="bottom" if v >= 0 else "top", fontsize=14, color=text)
+            ax.annotate(f"{v:.2f}", (p, v), xytext=(0, 5 if v >= 0 else -5), textcoords="offset points",
+                        ha="center", va="bottom" if v >= 0 else "top", fontsize=13, color=text)
     ax.axhline(0, color=muted, linewidth=1, zorder=1)
     ax.set_xticks(x, [f"{d['label']}\n({d['n_clips']} test clips)" for d in datasets], fontsize=16, color=text)
     ax.tick_params(axis="y", labelsize=14, colors=muted)

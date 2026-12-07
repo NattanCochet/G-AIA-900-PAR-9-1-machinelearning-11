@@ -76,6 +76,7 @@ def test_excerpt_clips_are_the_first_in_sorted_order():
 
 def test_each_test_number_has_its_source_ticket():
     assert source_of("HQ 3", "musdb7") == "T3-04"
+    assert source_of("mixture (reference)", "musdb7_narrowband") == "T3-07"
     assert source_of("benchmark", "musdb7_phone") == "T3-07"
     assert source_of("small network", "musdb7_phone") == "T3-08"
     assert source_of("small network", "musdb7_narrowband") == "T3-13"

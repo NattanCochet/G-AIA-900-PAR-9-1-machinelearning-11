@@ -1328,4 +1328,12 @@ compare.wav` (not versioned) has, with 0.5 s of silence between the parts:
 2. HQ 3 vocals;
 3. fine-tuned (C) vocals.
 
-To fill after listening.
+- All three parts sound somewhat muffled. The mixture (part 1) is less
+  muffled than parts 2 and 3.
+- HQ 3 vocals (part 2) and C vocals (part 3): no instruments can be heard in
+  the background, except very slightly for a very short moment at the end of
+  part 2.
+- Apart from that, parts 2 and 3 sound almost identical.
+
+On this clip, C is 0.15 dB above HQ 3 by SDR, and the two sound almost the
+same.

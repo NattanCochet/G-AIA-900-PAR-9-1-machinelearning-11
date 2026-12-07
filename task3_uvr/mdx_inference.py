@@ -259,12 +259,19 @@ def separate(
     return {primary_name: primary, secondary_name: secondary}
 
 
-def onnx_model(model_path: Path, settings: MdxSettings) -> Callable:
+def onnx_model(model_path: Path, settings: MdxSettings, threads: int | None = None) -> Callable:
     """onnxruntime on CPU, as UVR runs it when segment size = dim_t
-    (separate.py:450-452)."""
+    (separate.py:450-452). `threads` caps onnxruntime's threads (default:
+    onnxruntime's own choice, as in UVR)."""
     import onnxruntime as ort
 
-    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    options = ort.SessionOptions()
+    if threads is not None:
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
+    session = ort.InferenceSession(
+        str(model_path), options, providers=["CPUExecutionProvider"]
+    )
     name = session.get_inputs()[0].name
     shape = session.get_inputs()[0].shape
     if shape[-1] not in (settings.dim_t, None) and isinstance(shape[-1], int):

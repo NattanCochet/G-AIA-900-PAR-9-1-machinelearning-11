@@ -171,3 +171,51 @@ Recall par espèce (part des parcelles de chaque espèce correctement reconnues)
 6. **Le modèle est très léger et très rapide** : 0,005 Mo, et 0,03 s pour prédire 87 152 parcelles. Il faudra mettre ces chiffres en regard des modèles plus précis.
 
 **Référence retenue pour la suite : la régression logistique avec mise à l'échelle, 0,727 d'accuracy et 0,535 de F1 macro sur la validation.**
+
+## 4. Arbre de décision
+
+Un arbre de décision (CART) découpe les données par une suite de questions simples (« altitude ≤ 3 042 m ? »). Il n'a pas besoin de mise à l'échelle : il compare chaque feature à un seuil, l'unité ne change rien.
+
+```powershell
+uv run python -m task5_covertype.tree
+```
+
+### Un petit arbre lisible
+
+![Arbre de décision limité à 3 niveaux](../../results/task5_tree_depth3.png)
+
+- **Les deux premiers niveaux ne regardent que l'altitude** (seuils à 2 510, 3 042 et 3 318 m), comme l'analyse le laissait prévoir. Puis viennent la distance à l'eau, un type de sol, l'ensoleillement et une zone naturelle.
+- Les règles se lisent directement, par exemple : *au-dessus de 3 318 m et dans la zone 2 (Comanche Peak) → krummholz*.
+- **Mais avec 3 niveaux seulement, l'arbre est moins bon que la régression logistique** : 0,681 d'accuracy et 0,427 de F1 macro sur la validation, contre 0,727 et 0,535. Il n'a que 8 feuilles et ne prédit jamais le tremble ni le douglas.
+
+### La profondeur et l'overfitting
+
+![Accuracy d'entraînement et de validation en fonction de la profondeur maximale](../../results/task5_tree_depth_sweep.png)
+
+| Profondeur maximale | 1 | 3 | 8 | 12 | 16 | 20 | 25 | 30 | 40 |
+|---|---|---|---|---|---|---|---|---|---|
+| Accuracy entraînement | 0,633 | 0,676 | 0,746 | 0,818 | 0,886 | 0,942 | 0,984 | 0,997 | 1,000 |
+| Accuracy validation | 0,637 | 0,681 | 0,748 | 0,809 | 0,866 | 0,904 | 0,929 | 0,935 | 0,936 |
+| Feuilles | 2 | 8 | 235 | 1 793 | 6 080 | 11 899 | 18 062 | 21 306 | 22 218 |
+
+- **Jusqu'à une profondeur de 8, les deux courbes sont confondues** : l'arbre est trop simple pour apprendre par cœur (*underfitting*).
+- **Au-delà, l'écart se creuse** : à la profondeur 40, l'arbre classe parfaitement les parcelles d'entraînement (accuracy de 1,000) mais n'atteint que 0,936 sur la validation. Il a appris par cœur les cas particuliers de l'entraînement : c'est l'**overfitting**.
+- **Pourtant, le score de validation ne baisse pas** : il plafonne vers 0,935. Avec 406 708 parcelles d'entraînement, même les découpes les plus fines correspondent encore en partie à de vraies régularités. Sur un petit jeu de données, comme l'exemple Iris du cours, la validation aurait baissé : le pre-pruning y est indispensable. Ici, il sert surtout à **réduire la taille** de l'arbre pour une perte faible : la profondeur 25 garde 0,929 d'accuracy avec 18 % de feuilles en moins.
+
+### Le meilleur arbre (profondeur 40, choisie sur la validation)
+
+| Modèle | Accuracy | F1 macro | Entraînement | Prédiction | Taille |
+|---|---|---|---|---|---|
+| Arbre, profondeur 3 | 0,681 | 0,427 | 1,1 s | 0,02 s | < 0,01 Mo |
+| **Arbre, profondeur 40** | **0,936** | **0,894** | 6,1 s | 0,04 s | 5,3 Mo |
+| *Référence : régression logistique* | *0,727* | *0,535* | *23 s* | *0,03 s* | *0,005 Mo* |
+
+Features les plus utilisées par le meilleur arbre (importance, somme = 1) : altitude 0,34, distance à la route 0,15, distance aux points de feu 0,14, distances horizontale et verticale à l'eau 0,06 et 0,04.
+
+### Ce qu'on peut en conclure
+
+1. **Un arbre profond bat largement la référence linéaire** : +21 points d'accuracy et un F1 macro de 0,894 au lieu de 0,535, tout en s'entraînant 4 fois plus vite. C'est la confirmation que les frontières entre espèces ne sont pas des droites (section 2.7).
+2. **Le compromis lisibilité / performance est net** : l'arbre de 3 niveaux s'explique sur une slide mais reste sous la régression logistique ; l'arbre performant a 22 218 feuilles et n'est plus lisible par un humain.
+3. **L'altitude est la feature la plus importante**, conformément à l'analyse. En revanche, les distances à la route et aux points de feu arrivent devant la zone et le sol, que l'analyse annonçait importants. Une explication probable : ces distances repèrent finement la position de la parcelle dans la forêt, et l'arbre s'en sert comme de coordonnées.
+4. **Le prix est la taille** : 5,3 Mo contre 0,005 Mo pour la régression logistique, soit environ 1 000 fois plus.
+5. **Un arbre qui apprend par cœur l'entraînement est instable** : changer quelques parcelles changerait beaucoup ses découpes fines. C'est ce que corrigent les forêts aléatoires, qui font voter des centaines d'arbres (section suivante).

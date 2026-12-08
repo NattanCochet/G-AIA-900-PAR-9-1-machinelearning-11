@@ -8,6 +8,7 @@ seed 0), so every model is trained and compared on exactly the same rows.
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.datasets import fetch_covtype
 from sklearn.model_selection import train_test_split
@@ -47,6 +48,20 @@ def load_splits() -> dict[str, tuple[pd.DataFrame, pd.Series]]:
         X_rest, y_rest, test_size=0.50, stratify=y_rest, random_state=SPLIT_SEED
     )
     return {"train": (X_train, y_train), "val": (X_val, y_val), "test": (X_test, y_test)}
+
+
+def encode_aspect(X: pd.DataFrame) -> pd.DataFrame:
+    """Replace the aspect (degrees, 0 to 360) by its sine and cosine.
+
+    The aspect is circular: 0 and 360 degrees are both north, but sit at the
+    two ends of the scale, which misleads a linear model or a neural network.
+    (sin, cos) puts them at the same point. Trees do not need it.
+    """
+    radians = np.deg2rad(X["Aspect"])
+    X = X.drop(columns="Aspect")
+    X.insert(1, "Aspect_sin", np.sin(radians))
+    X.insert(2, "Aspect_cos", np.cos(radians))
+    return X
 
 
 def scale_features(

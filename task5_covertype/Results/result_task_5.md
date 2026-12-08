@@ -117,3 +117,57 @@ Les corrélations les plus fortes, et si elles sont cohérentes avec l'intuition
 3. **Tester l'orientation en sinus et cosinus** pour ces mêmes modèles.
 4. **S'attendre à ce que l'altitude, la zone et le sol** soient les features les plus importantes : à comparer avec l'importance mesurée par les arbres.
 5. **S'attendre à ce que les modèles non linéaires** (arbres, ensembles, réseau de neurones) fassent nettement mieux que la régression logistique.
+
+## 3. Modèles de référence
+
+Ce sont les scores que tous les autres modèles devront battre.
+
+### Protocole
+
+- Chaque modèle est entraîné sur le jeu d'entraînement et évalué sur le **jeu de validation** (`task5_covertype/evaluate.py`, la même mesure pour tous les modèles). Le jeu de test n'est pas utilisé.
+- Mesures : **accuracy**, **F1 macro** (moyenne du F1 de chaque classe, qui donne le même poids aux 7 espèces), temps d'entraînement, temps de prédiction des 87 152 parcelles de validation, taille du modèle sauvegardé.
+- Régression logistique : même budget de 500 itérations pour toutes les variantes, en changeant **une seule chose à la fois**.
+- Résultats enregistrés dans `results/task5_covertype.csv` (tag `baselines`).
+
+```powershell
+uv run python -m task5_covertype.baselines
+```
+
+### Résultats (validation)
+
+| Modèle | Accuracy | F1 macro | Entraînement | Prédiction | Taille |
+|---|---|---|---|---|---|
+| Classe majoritaire (toujours « pin tordu ») | 0,488 | 0,094 | 0,01 s | < 0,01 s | 0,002 Mo |
+| Régression logistique, features brutes | 0,669 | 0,305 | 56 s (n'a pas convergé en 500 itérations) | 0,03 s | 0,005 Mo |
+| **Régression logistique, mise à l'échelle** | **0,727** | **0,535** | 23 s (219 itérations) | 0,03 s | 0,005 Mo |
+| + orientation en sinus et cosinus | 0,727 | 0,532 | 25 s (233 itérations) | 0,03 s | 0,005 Mo |
+| + poids équilibrés des classes | 0,603 | 0,507 | 30 s (291 itérations) | 0,03 s | 0,005 Mo |
+
+Recall par espèce (part des parcelles de chaque espèce correctement reconnues) :
+
+| Espèce | Sans pondération | Poids équilibrés |
+|---|---|---|
+| Épicéa/sapin | 0,70 | 0,67 |
+| Pin tordu | 0,80 | 0,53 |
+| Pin ponderosa | 0,80 | 0,56 |
+| Peuplier/saule | 0,42 | 0,86 |
+| Tremble | **0,01** | **0,80** |
+| Douglas | 0,29 | 0,67 |
+| Krummholz | 0,58 | 0,89 |
+
+![Matrices de confusion de la régression logistique, sans et avec poids équilibrés](../../results/task5_baselines_confusion.png)
+
+### Ce qu'on peut en conclure
+
+1. **La classe majoritaire montre pourquoi l'accuracy seule est trompeuse** : 48,8 % d'accuracy sans rien apprendre, mais un F1 macro de 0,09, parce qu'elle ne reconnaît qu'une espèce sur sept. C'est le plancher : tout modèle utile doit faire nettement mieux sur les deux mesures.
+2. **La mise à l'échelle est indispensable pour la régression logistique** : +5,8 points d'accuracy et +0,23 de F1 macro, et un entraînement 2,4 fois plus rapide (23 s au lieu de 56). Sans elle, les features ont des échelles si différentes (de quelques degrés à 7 000 m) que l'optimisation n'a pas convergé en 500 itérations.
+3. **Coder l'orientation en sinus et cosinus ne change rien** (0,727 contre 0,727). C'est cohérent avec l'analyse : l'orientation distingue peu les espèces (section 2.3), donc mieux la coder n'apporte rien à ce modèle.
+4. **Les poids équilibrés sont un compromis, pas une amélioration** :
+   - les espèces rares sont enfin reconnues : le tremble passe de 1 % à 80 % de recall, le krummholz de 58 % à 89 % ;
+   - mais au prix des grandes espèces : le pin tordu tombe de 80 % à 53 %, souvent pris pour du tremble (18 %) ;
+   - l'accuracy chute de 12 points (0,727 → 0,603), et même le F1 macro baisse légèrement (0,535 → 0,507) : le modèle prédit maintenant trop souvent les espèces rares, ce qui fait baisser leur précision ;
+   - le bon choix dépend donc de l'usage : si rater une espèce rare coûte cher, on préfère les poids équilibrés.
+5. **Un modèle linéaire ne suffit pas**. Même la meilleure variante confond massivement des espèces qui partagent les mêmes altitudes : 96 % du tremble est pris pour du pin tordu, 42 % du krummholz pour de l'épicéa/sapin. C'est ce que l'analyse annonçait (section 2.7) : les frontières entre espèces ne sont pas des droites.
+6. **Le modèle est très léger et très rapide** : 0,005 Mo, et 0,03 s pour prédire 87 152 parcelles. Il faudra mettre ces chiffres en regard des modèles plus précis.
+
+**Référence retenue pour la suite : la régression logistique avec mise à l'échelle, 0,727 d'accuracy et 0,535 de F1 macro sur la validation.**

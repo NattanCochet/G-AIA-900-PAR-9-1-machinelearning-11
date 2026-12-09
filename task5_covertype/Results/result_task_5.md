@@ -326,3 +326,62 @@ Rappel par espèce du MLP avec mise à l'échelle : épicéa/sapin 0,92, pin tor
 4. **Les temps ne sont pas comparables** : le réseau tourne sur le GPU, les autres modèles sur le processeur. Sur le processeur seul, l'entraînement serait nettement plus long.
 5. **Le réseau n'est pas interprétable** : 82 000 poids sans signification directe, et pas d'importance des features simple à lire, contrairement aux arbres.
 6. **Une réserve** : comme pour LightGBM, le nombre d'époques a été choisi sur la validation, donc le score de validation est un peu optimiste. Le jeu de test donnera le score définitif. Une décroissance du learning rate ou un réseau plus large gagnerait sans doute encore un peu, mais nous avons gardé un réseau simple.
+
+## 7. Comparaison des modèles
+
+Le sujet demande de comparer les modèles selon cinq critères : le score, le temps d'entraînement, l'interprétabilité, la robustesse et la taille. Tout est mesuré sur la **validation** : le jeu de test reste fermé jusqu'à l'évaluation finale.
+
+```powershell
+uv run python -m task5_covertype.compare
+```
+
+### Robustesse : 5 seeds par modèle
+
+Jusqu'ici, chaque modèle n'avait été entraîné qu'une fois, avec la seed 0. Les 4 modèles qui comportent une part d'aléatoire (l'arbre, la random forest, LightGBM et le MLP) ont été réentraînés avec **5 seeds** (0 à 4), sur le même découpage : seule la part aléatoire du modèle change.
+
+![Accuracy de validation de chaque seed, pour les 4 modèles aléatoires](../../results/task5_comparison_seeds.png)
+
+| Modèle | Accuracy min | Accuracy max | Écart-type |
+|---|---|---|---|
+| Arbre, profondeur 40 | 0,936 | 0,937 | 0,0003 |
+| Random forest | 0,953 | 0,953 | 0,0002 |
+| LightGBM | 0,964 | 0,965 | 0,0005 |
+| MLP | 0,926 | 0,940 | 0,0057 |
+
+- **Les modèles à base d'arbres sont très stables** : leur accuracy varie de moins d'un millième d'une seed à l'autre. L'écart entre l'arbre, la forêt et LightGBM (1 à 3 points) est donc bien réel, et pas un effet du hasard.
+- **Le MLP est 10 à 30 fois moins stable** : selon la seed, son accuracy va de 0,926 à 0,940, soit 1,4 point d'écart, et sa meilleure époque va de la 75e à la 170e. Son classement face à l'arbre seul dépend donc de la seed : on peut seulement dire qu'ils sont au même niveau. Il dépend des poids de départ, de l'ordre des batchs et de l'arrêt anticipé.
+
+### Tableau récapitulatif (validation)
+
+Pour les 4 modèles aléatoires, les scores et les temps sont des moyennes sur les 5 seeds.
+
+| Modèle | Accuracy | F1 macro | Entraînement | Prédiction | Taille | Interprétabilité |
+|---|---|---|---|---|---|---|
+| Classe majoritaire | 0,488 | 0,094 | 0,01 s | < 0,01 s | 0,002 Mo | sans objet : prédit toujours la même espèce |
+| Régression logistique | 0,727 | 0,535 | 23 s | 0,03 s | 0,005 Mo | forte : un poids par feature et par espèce |
+| Arbre, 3 niveaux | 0,681 | 0,427 | 1,1 s | 0,02 s | 0,004 Mo | forte : 8 règles lisibles sur une slide |
+| Arbre, profondeur 40 | 0,936 ± 0,0003 | 0,895 | 6,0 s | 0,04 s | 5,3 Mo | moyenne : chaque décision se suit, mais 22 218 feuilles |
+| Random forest, 100 arbres | 0,953 ± 0,0002 | 0,920 | 13 s | 0,45 s | 965 Mo | moyenne : importances des features seulement |
+| **LightGBM, 1 912 tours** | **0,964 ± 0,0005** | **0,939** | 70 s | 17 s | 44 Mo | moyenne : importances des features seulement |
+| MLP, mise à l'échelle | 0,931 ± 0,0057 | 0,905 | 98 s (GPU) | 0,01 s (GPU) | 0,33 Mo | faible : 82 000 poids sans signification directe |
+
+### Les compromis
+
+![Accuracy de validation selon la taille du modèle et selon le temps d'entraînement](../../results/task5_comparison_tradeoffs.png)
+
+- **Score et taille** : le MLP est le seul modèle performant en dessous de 1 Mo. Au-delà de 0,93 d'accuracy, chaque gain coûte beaucoup de taille : passer de l'arbre (0,936, 5 Mo) à la random forest (0,953) multiplie la taille par 180.
+- **Score et temps** : tous les modèles performants s'entraînent en moins de 2 minutes. Le vrai écart est **à la prédiction** : LightGBM met 17 s pour 87 152 parcelles, contre 0,45 s pour la forêt et 0,04 s pour l'arbre. Les temps du MLP, mesurés sur GPU, ne sont pas directement comparables.
+- **Score et interprétabilité** : les seuls modèles vraiment lisibles (le petit arbre et la régression logistique) plafonnent sous 0,73. Tout modèle au-dessus de 0,93 n'est plus lisible directement.
+
+### Quel modèle choisir ?
+
+Aucun modèle ne gagne sur tous les critères. Le choix dépend du besoin :
+
+| Besoin | Modèle | Pourquoi |
+|---|---|---|
+| Le meilleur score | **LightGBM** | 0,964 d'accuracy et 0,939 de F1 macro, le meilleur sur les espèces rares, et stable |
+| Un modèle léger ou rapide à prédire | **MLP** | 0,33 Mo, prédiction quasi instantanée, mais moins stable et besoin de mise à l'échelle |
+| Un modèle fiable sans réglage | **Random forest** | 0,953 du premier coup, très stable, mais près de 1 Go |
+| Un modèle explicable | **Arbre de 3 niveaux** | des règles qu'un forestier peut vérifier, mais 0,68 d'accuracy |
+
+Pour prédire l'espèce dominante, **nous retenons LightGBM** : c'est le meilleur score, l'écart avec les autres est bien plus grand que la variation entre seeds, et sa taille (44 Mo) reste raisonnable. Son défaut principal, la lenteur de prédiction, ne gêne pas ici : il s'agit de classer des parcelles, pas de répondre en temps réel.

@@ -279,3 +279,50 @@ Features les plus importantes (importance, somme = 1) :
 3. **Le prix est la taille et le temps**. La forêt pèse **968 Mo**, environ 180 fois l'arbre seul : 100 arbres profonds de plus de 20 000 feuilles chacun. LightGBM est 22 fois plus léger (44 Mo) mais 5 fois plus lent à entraîner, et surtout **44 fois plus lent à prédire** (19 s contre 0,43 s), car chaque prédiction parcourt 13 384 arbres (1 912 tours × 7 espèces).
 4. **On perd la lisibilité** : on ne peut plus lire 100 arbres profonds, ni 13 384 petits. Il ne reste que les importances, qui confirment l'arbre seul : l'altitude en tête, puis les distances à la route et aux points de feu.
 5. **Une réserve** : le nombre de tours de LightGBM a été choisi sur la validation, donc son score de validation est un peu optimiste. Le jeu de test, utilisé une seule fois à la fin, donnera le score définitif.
+
+## 6. Réseau de neurones
+
+Un **MLP** (perceptron multicouche) enchaîne des couches de neurones. Chaque neurone fait une somme pondérée de ses entrées, puis la passe dans une fonction non linéaire (ReLU). C'est le réseau de neurones de base pour des données en tableau.
+
+- **Architecture** : les features en entrée, 2 couches cachées de 256 neurones, 7 sorties (une par espèce), soit environ 82 000 paramètres.
+- **Entraînement** : PyTorch sur le GPU, optimiseur Adam (learning rate 0,001), batchs de 1 024 parcelles, perte d'entropie croisée.
+- **Arrêt anticipé** : on mesure l'accuracy de validation à chaque époque, on s'arrête après 20 époques sans record et on garde les meilleurs poids.
+
+Le même réseau est entraîné deux fois : sur les **données brutes**, puis avec **mise à l'échelle** des 10 colonnes numériques et l'orientation codée en sin/cos (section 1).
+
+```powershell
+uv run python -m task5_covertype.neural_net
+```
+
+### L'effet de la mise à l'échelle
+
+![Perte d'entraînement et accuracy de validation par époque, sans et avec mise à l'échelle](../../results/task5_neural_net_curves.png)
+
+- **Contrairement aux arbres, le réseau a besoin de la mise à l'échelle.** Il fait des sommes pondérées : une altitude autour de 3 000 écrase les colonnes binaires qui valent 0 ou 1. Sur les données brutes, la perte de départ est 5 fois plus haute et l'accuracy de validation monte lentement, en dents de scie.
+- **Avec la mise à l'échelle, le réseau apprend plus vite et mieux** : il dépasse 0,90 d'accuracy vers la 25e époque, alors que sur les données brutes il lui en faut environ 140. Il finit à 0,934 au lieu de 0,908.
+
+### Un réglage nécessaire : la patience de l'arrêt anticipé
+
+Au premier essai, l'entraînement s'arrêtait après 10 époques sans record. Il s'arrêtait alors vers la 60e époque, à 0,915 d'accuracy avec mise à l'échelle et à 0,888 sur les données brutes, alors que la perte d'entraînement baissait encore. L'accuracy de validation varie beaucoup d'une époque à l'autre : 10 époques sans record ne voulaient pas dire que le réseau avait fini d'apprendre. Avec une patience de 20 époques, il gagne environ 2 points. Comme pour LightGBM, c'est un point de **robustesse** : le résultat d'un réseau de neurones dépend de réglages d'entraînement qu'un arbre n'a pas.
+
+### Résultats (validation)
+
+| Modèle | Accuracy | F1 macro | Entraînement | Prédiction | Taille |
+|---|---|---|---|---|---|
+| *Régression logistique (référence)* | *0,727* | *0,535* | *23 s* | *0,03 s* | *0,005 Mo* |
+| Arbre, profondeur 40 | 0,936 | 0,894 | 6,1 s | 0,04 s | 5,3 Mo |
+| Random forest, 100 arbres | 0,953 | 0,920 | 14 s | 0,43 s | 968 Mo |
+| LightGBM, 1 912 tours | 0,964 | 0,939 | 76 s | 19 s | 44 Mo |
+| MLP, données brutes (180 époques) | 0,908 | 0,870 | 158 s (GPU) | 0,01 s (GPU) | 0,33 Mo |
+| **MLP, mise à l'échelle (144 époques)** | **0,934** | **0,906** | 122 s (GPU) | 0,02 s (GPU) | 0,33 Mo |
+
+Rappel par espèce du MLP avec mise à l'échelle : épicéa/sapin 0,92, pin tordu 0,95, pin ponderosa 0,92, peuplier/saule 0,89, tremble 0,83, douglas 0,93, krummholz 0,97.
+
+### Ce qu'on peut en conclure
+
+1. **Le réseau de neurones est bon mais ne bat pas les arbres** : 0,934 d'accuracy, au niveau de l'arbre seul (0,936) et sous la random forest (0,953) et LightGBM (0,964). C'est un résultat connu : sur des données en tableau, les méthodes à base d'arbres restent souvent devant les réseaux de neurones. Ici, les espèces se séparent par des seuils (« altitude > 3 042 m »), ce qu'un arbre fait directement et qu'un réseau doit approcher par des sommes pondérées.
+2. **La mise à l'échelle est indispensable pour le réseau** (+2,6 points, et une convergence beaucoup plus rapide), alors qu'elle ne change rien pour un arbre.
+3. **C'est de loin le modèle performant le plus léger** : 0,33 Mo, soit environ 130 fois moins que LightGBM et 3 000 fois moins que la random forest. La prédiction est aussi très rapide.
+4. **Les temps ne sont pas comparables** : le réseau tourne sur le GPU, les autres modèles sur le processeur. Sur le processeur seul, l'entraînement serait nettement plus long.
+5. **Le réseau n'est pas interprétable** : 82 000 poids sans signification directe, et pas d'importance des features simple à lire, contrairement aux arbres.
+6. **Une réserve** : comme pour LightGBM, le nombre d'époques a été choisi sur la validation, donc le score de validation est un peu optimiste. Le jeu de test donnera le score définitif. Une décroissance du learning rate ou un réseau plus large gagnerait sans doute encore un peu, mais nous avons gardé un réseau simple.

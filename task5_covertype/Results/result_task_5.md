@@ -385,3 +385,52 @@ Aucun modèle ne gagne sur tous les critères. Le choix dépend du besoin :
 | Un modèle explicable | **Arbre de 3 niveaux** | des règles qu'un forestier peut vérifier, mais 0,68 d'accuracy |
 
 Pour prédire l'espèce dominante, **nous retenons LightGBM** : c'est le meilleur score, l'écart avec les autres est bien plus grand que la variation entre seeds, et sa taille (44 Mo) reste raisonnable. Son défaut principal, la lenteur de prédiction, ne gêne pas ici : il s'agit de classer des parcelles, pas de répondre en temps réel.
+
+## 8. Évaluation finale sur le test
+
+Tous les réglages ont été choisis sur la validation : la profondeur de l'arbre, le nombre d'arbres, le nombre de tours de LightGBM, l'époque du MLP, et le choix de LightGBM lui-même. Un score sur des données qui ont servi à choisir est un peu optimiste. Le jeu de test (87 152 parcelles, 15 %) n'avait jamais été utilisé : il donne **une estimation honnête** du score sur de nouvelles parcelles.
+
+Protocole :
+- **tout est figé avant d'ouvrir le test** : les 7 modèles gardent leurs réglages, avec la seed 0 ;
+- chaque modèle est entraîné sur le train, puis **évalué une seule fois** sur le test. Le MLP utilise toujours la validation pour son arrêt anticipé, jamais le test ;
+- **rien ne change ensuite** : le choix de LightGBM (section 7) ne dépend pas du test. Le script refuse de se relancer si des résultats de test sont déjà enregistrés.
+
+```powershell
+uv run python -m task5_covertype.final_test
+```
+
+### Validation et test
+
+| Modèle | Accuracy validation | Accuracy test | Écart | F1 macro validation | F1 macro test | Écart |
+|---|---|---|---|---|---|---|
+| Classe majoritaire | 0,488 | 0,488 | 0,000 | 0,094 | 0,094 | 0,000 |
+| Régression logistique | 0,727 | 0,722 | −0,005 | 0,535 | 0,527 | −0,008 |
+| Arbre, 3 niveaux | 0,681 | 0,676 | −0,005 | 0,427 | 0,422 | −0,005 |
+| Arbre, profondeur 40 | 0,936 | 0,936 | 0,000 | 0,894 | 0,896 | +0,002 |
+| Random forest, 100 arbres | 0,953 | 0,951 | −0,002 | 0,920 | 0,919 | −0,001 |
+| **LightGBM, 1 912 tours** | **0,964** | **0,963** | −0,002 | **0,939** | **0,940** | +0,002 |
+| MLP, mise à l'échelle | 0,934 | 0,932 | −0,002 | 0,906 | 0,905 | −0,001 |
+
+- **Les scores de test sont très proches de la validation** : tous les écarts sont inférieurs à 1 point. Il n'y a ni fuite de données, ni overfitting de la validation.
+- **Le classement ne change pas** : LightGBM, puis la random forest, puis l'arbre profond et le MLP.
+- **Les petits écarts sont du bruit de tirage.** La régression logistique et le petit arbre, qui n'ont presque rien choisi sur la validation, perdent pourtant 0,5 point, plus que LightGBM (0,2 point). L'optimisme lié au choix des réglages est donc trop faible pour se voir ici : avec 87 000 parcelles par jeu, l'écart attendu entre deux tirages est déjà de quelques millièmes.
+
+### Le modèle retenu : LightGBM
+
+**Score final sur le test : 0,963 d'accuracy et 0,940 de F1 macro.**
+
+![Matrice de confusion de LightGBM sur le test](../../results/task5_test_confusion.png)
+
+Rappel par espèce sur le test : épicéa/sapin 0,954, pin tordu 0,975, pin ponderosa 0,964, peuplier/saule 0,879, tremble 0,864, douglas 0,940, krummholz 0,966.
+
+Les erreurs qui restent sont celles que l'analyse laissait prévoir (section 2) : elles concernent des espèces qui vivent aux mêmes altitudes.
+- **Le tremble est pris pour du pin tordu dans 11 % des cas.** C'est l'erreur la plus fréquente : le tremble est rare (1,6 % des parcelles) et pousse dans la même tranche d'altitude que le pin tordu, l'espèce la plus courante.
+- **Le peuplier/saule est confondu avec le pin ponderosa (8 %) et le douglas (4 %)**, les trois espèces des basses altitudes.
+- **L'épicéa/sapin et le pin tordu se confondent un peu (4 % et 2 %)** : ce sont les deux espèces majoritaires et elles se chevauchent en altitude.
+- **Le krummholz, à la limite des arbres, n'est confondu qu'avec l'épicéa/sapin (3 %)**, son voisin juste en dessous.
+
+### Conclusion de la tâche
+
+- **Une méthode d'ensemble (LightGBM) prédit l'espèce dominante d'une parcelle avec 96,3 % de réussite sur des parcelles jamais vues**, contre 72 % pour la régression logistique et 49 % pour la classe majoritaire.
+- **Les espèces rares restent les plus difficiles** : 86 à 88 % de rappel pour le tremble et le peuplier/saule.
+- **Les autres modèles restent utiles selon le besoin** (section 7) : le MLP pour un modèle très léger, la random forest pour un bon score sans réglage, et le petit arbre pour expliquer.

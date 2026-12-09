@@ -3,7 +3,8 @@
 evaluate() fits a model on the training set and measures, on the validation
 set: accuracy, F1 macro, fit and prediction times, and the size of the saved
 model. Each result is appended to results/task5_covertype.csv, with
-split="validation": the test set is kept for a single final evaluation.
+split="validation". The test set is kept for a single final evaluation
+(final_test.py), which passes the test set and split="test".
 """
 
 import pickle
@@ -36,8 +37,10 @@ def evaluate(
     tag: str | None = None,
     config: dict | None = None,
     log: bool = True,
+    split: str = "validation",
 ) -> dict:
-    """Fit `model` on the training set, score it on the validation set.
+    """Fit `model` on the training set, score it on the validation set
+    (or on the set named by `split`, given as X_val, y_val).
 
     Returns the scores, the times, the size and the validation predictions
     (for confusion matrices). With `log`, appends two rows to RESULTS_CSV
@@ -78,7 +81,7 @@ def evaluate(
                 RESULTS_CSV,
                 task="task5_covertype",
                 seed=seed,
-                split="validation",
+                split=split,
                 metric=metric,
                 score=result[metric],
                 duration_seconds=fit_seconds,

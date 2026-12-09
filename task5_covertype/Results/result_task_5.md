@@ -218,4 +218,64 @@ Features les plus utilisées par le meilleur arbre (importance, somme = 1) : alt
 2. **Le compromis lisibilité / performance est net** : l'arbre de 3 niveaux s'explique sur une slide mais reste sous la régression logistique ; l'arbre performant a 22 218 feuilles et n'est plus lisible par un humain.
 3. **L'altitude est la feature la plus importante**, conformément à l'analyse. En revanche, les distances à la route et aux points de feu arrivent devant la zone et le sol, que l'analyse annonçait importants. Une explication probable : ces distances repèrent finement la position de la parcelle dans la forêt, et l'arbre s'en sert comme de coordonnées.
 4. **Le prix est la taille** : 5,3 Mo contre 0,005 Mo pour la régression logistique, soit environ 1 000 fois plus.
-5. **Un arbre qui apprend par cœur l'entraînement est instable** : changer quelques parcelles changerait beaucoup ses découpes fines. C'est ce que corrigent les forêts aléatoires, qui font voter des centaines d'arbres (section suivante).
+5. **Un arbre qui apprend par cœur l'entraînement est instable** : changer quelques parcelles changerait beaucoup ses découpes fines. C'est ce que corrigent les forêts aléatoires, qui font voter une centaine d'arbres (section suivante).
+
+## 5. Méthodes d'ensemble
+
+Un arbre seul apprend par cœur l'entraînement (section 4). Une méthode d'ensemble combine beaucoup d'arbres pour corriger ce défaut. Nous en avons testé deux, qui le corrigent de façons opposées :
+
+- **Random forest** : une centaine d'arbres profonds entraînés **en parallèle**. Chacun voit un tirage aléatoire des parcelles et, à chaque découpe, un sous-ensemble des features. Les arbres se trompent chacun à leur manière, et leur **vote** annule une partie de ces erreurs.
+- **Gradient boosting (LightGBM)** : de petits arbres (31 feuilles) construits **l'un après l'autre**, chacun corrigeant les erreurs des précédents. Le nombre de tours est choisi par **arrêt anticipé** : on arrête quand l'accuracy de validation ne progresse plus pendant 50 tours.
+
+Comme pour l'arbre, aucune mise à l'échelle : ces méthodes comparent les features à des seuils.
+
+```powershell
+uv run python -m task5_covertype.ensemble
+```
+
+### Accuracy selon le nombre d'arbres
+
+![Accuracy de validation selon le nombre d'arbres, pour la random forest et LightGBM](../../results/task5_ensemble_curves.png)
+
+| Arbres de la forêt | 1 | 5 | 10 | 25 | 50 | 100 |
+|---|---|---|---|---|---|---|
+| Accuracy validation | 0,856 | 0,927 | 0,940 | 0,950 | 0,952 | 0,953 |
+
+- **Un arbre de la forêt, seul, est moins bon que l'arbre de la section 4** (0,856 contre 0,936) : il ne voit qu'un tirage des données et une partie des features à chaque découpe. **Dès 10 arbres, le vote dépasse l'arbre seul**, et le gain s'arrête vers 50 à 100 arbres.
+- **LightGBM monte plus lentement mais plus haut** : il dépasse l'arbre seul vers 600 tours et atteint 0,964 au tour 1 912, où l'arrêt anticipé l'a stoppé.
+
+### Un réglage nécessaire : l'instabilité de LightGBM
+
+Avec les réglages par défaut, **l'entraînement de LightGBM divergeait** : l'accuracy de validation chutait brutalement vers le 120e tour et plafonnait à 0,87, et 80 % de l'importance allait à l'ensoleillement de 9 h, ce qui n'a aucun sens.
+
+La cause : pour une espèce presque certaine, la courbure de la perte (le hessien, p(1 − p)) est presque nulle. La valeur d'une feuille, gradient divisé par hessien, explose alors. Le paramètre `min_child_weight` impose une somme minimale de hessien par feuille. Il vaut 0,001 par défaut, nous l'avons passé à 1. Sur 600 tours, l'accuracy passe ainsi de 0,881 à 0,937. C'est le seul réglage modifié.
+
+C'est un point de **robustesse** : un modèle performant peut échouer sans erreur visible. Seule la courbe de validation a montré le problème.
+
+### Résultats (validation)
+
+| Modèle | Accuracy | F1 macro | Entraînement | Prédiction | Taille |
+|---|---|---|---|---|---|
+| *Régression logistique (référence)* | *0,727* | *0,535* | *23 s* | *0,03 s* | *0,005 Mo* |
+| Arbre, profondeur 40 | 0,936 | 0,894 | 6,1 s | 0,04 s | 5,3 Mo |
+| Random forest, 100 arbres | 0,953 | 0,920 | 14 s | 0,43 s | 968 Mo |
+| **LightGBM, 1 912 tours** | **0,964** | **0,939** | 76 s | 19 s | 44 Mo |
+
+Rappel par espèce (part des parcelles de chaque espèce bien reconnues) :
+
+| Espèce | Épicéa/sapin | Pin tordu | Pin ponderosa | Peuplier/saule | Tremble | Douglas | Krummholz |
+|---|---|---|---|---|---|---|---|
+| Random forest | 0,94 | 0,97 | 0,96 | 0,83 | 0,76 | 0,90 | 0,94 |
+| LightGBM | 0,96 | 0,97 | 0,97 | 0,83 | 0,86 | 0,93 | 0,97 |
+
+Features les plus importantes (importance, somme = 1) :
+- random forest : altitude 0,24, distance à la route 0,12, distance aux points de feu 0,11, distances horizontale et verticale à l'eau 0,06 ;
+- LightGBM (gain) : altitude 0,43, distance à la route 0,12, distance aux points de feu 0,12, distance horizontale à l'eau 0,06.
+
+### Ce qu'on peut en conclure
+
+1. **Les deux méthodes d'ensemble battent l'arbre seul**, et LightGBM est le meilleur modèle jusqu'ici : 0,964 d'accuracy et 0,939 de F1 macro. Le gain le plus net porte sur les espèces rares : le rappel du tremble passe de 0,76 avec la forêt à 0,86 avec LightGBM.
+2. **Les deux corrigent l'arbre de façons opposées**. La forêt fait voter des arbres qui apprennent par cœur, pour en moyenner les erreurs. Le boosting part d'arbres trop simples et les corrige pas à pas.
+3. **Le prix est la taille et le temps**. La forêt pèse **968 Mo**, environ 180 fois l'arbre seul : 100 arbres profonds de plus de 20 000 feuilles chacun. LightGBM est 22 fois plus léger (44 Mo) mais 5 fois plus lent à entraîner, et surtout **44 fois plus lent à prédire** (19 s contre 0,43 s), car chaque prédiction parcourt 13 384 arbres (1 912 tours × 7 espèces).
+4. **On perd la lisibilité** : on ne peut plus lire 100 arbres profonds, ni 13 384 petits. Il ne reste que les importances, qui confirment l'arbre seul : l'altitude en tête, puis les distances à la route et aux points de feu.
+5. **Une réserve** : le nombre de tours de LightGBM a été choisi sur la validation, donc son score de validation est un peu optimiste. Le jeu de test, utilisé une seule fois à la fin, donnera le score définitif.

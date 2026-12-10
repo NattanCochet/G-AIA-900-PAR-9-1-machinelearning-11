@@ -14,12 +14,11 @@ the command before anything is copied.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
+from task3_uvr import uvr_install
 from task3_uvr.compare_gui import UVR_ENV_VAR, resolve_uvr_dir
-from task3_uvr.mdx_inference import model_data_dir
 from task3_uvr.onnx_checks import uvr_hash
 from task3_uvr.small_nn import uvr_settings
 
@@ -30,36 +29,9 @@ DEFAULT_MODELS = (
 )
 
 
-def files_to_copy(model: Path, uvr_dir: Path) -> dict[Path, Path]:
-    """{source: destination} of the model and its settings, after checking
-    that the settings are the small network's."""
-    if not model.is_file():
-        sys.exit(f"Model not found: {model}")
-    settings = model.parent / "model_data" / f"{uvr_hash(model)}.json"
-    if not settings.is_file():
-        sys.exit(f"No settings for {model.name}: {settings} is missing")
-    if json.loads(settings.read_text()) != uvr_settings():
-        sys.exit(f"{settings} does not hold the small network's settings")
-    hash_dir = model_data_dir(uvr_dir)
-    return {model: hash_dir.parent / model.name, settings: hash_dir / settings.name}
-
-
 def install(models: list[Path], uvr_dir: Path) -> list[Path]:
     """Copy the files UVR lacks and return their destinations."""
-    copies = {}
-    for model in models:
-        copies.update(files_to_copy(model, uvr_dir))
-    # Check everything first, so that a conflict leaves UVR untouched.
-    for source, destination in copies.items():
-        if destination.exists() and destination.read_bytes() != source.read_bytes():
-            sys.exit(f"{destination} exists and is different: nothing was installed")
-    created = []
-    for source, destination in copies.items():
-        if not destination.exists():
-            with destination.open("xb") as f:  # "x" never replaces a file
-                f.write(source.read_bytes())
-            created.append(destination)
-    return created
+    return uvr_install.install(models, uvr_dir, uvr_settings())
 
 
 def main(argv: list[str] | None = None) -> int:

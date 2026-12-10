@@ -2175,3 +2175,171 @@ date,dataset,model,model_hash,variant,split,match_freq_cut,clip,stem,sdr_db,refe
 2026-12-07,musdb7_narrowband,HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000,0df5b48dc3f0281d0f026fd53d63918d,onnx,test,False,We Fell From The Sky - Not You,accompaniment,9.114292781249208,1117.5828174082562,13.013348020000194
 2026-12-07,musdb7_narrowband,HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000,0df5b48dc3f0281d0f026fd53d63918d,onnx,test,False,Zeno - Signs,vocals,7.801407978171532,2568.7364504784346,13.163067391000368
 2026-12-07,musdb7_narrowband,HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000,0df5b48dc3f0281d0f026fd53d63918d,onnx,test,False,Zeno - Signs,accompaniment,6.7781465040012066,2029.5183332664892,13.163067391000368
+2026-11-27,musdb7_phone,mixture,,,validation,False,Alexander Ross - Goodbye Bolero,vocals,1.2744268514293036,830.7608628664166,2.4250000478787115e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,-1.2744240617261426,619.4888539444655,2.4250000478787115e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Alexander Ross - Velvet Curtain,vocals,-2.5434981891730004,1622.721374171786,5.023999960940273e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,2.5434999936652107,2914.7011632202193,5.023999960940273e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,AvaLuna - Waterduct,vocals,-0.1765951796975676,1673.326677247882,4.9870000111695845e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,AvaLuna - Waterduct,accompaniment,0.1765933358586403,1742.7718218201771,4.9870000111695845e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Drumtracks - Ghost Bitch,vocals,0.7102531216175849,2208.318457509391,3.3970000004046597e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Drumtracks - Ghost Bitch,accompaniment,-0.7102479868058724,1875.1521829366684,3.3970000004046597e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Giselle - Moss,vocals,0.5046422232374382,2395.526799213141,6.025999937264714e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Giselle - Moss,accompaniment,-0.504639167605383,2132.7355859838426,6.025999937264714e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,2.1508006676199494,1560.2375921159983,4.069000056006189e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,-2.1508079786900827,950.8466688832268,4.069000056006189e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Skelpolu - Human Mistakes,vocals,-2.9395224635036783,1492.9755520150065,7.304000064323191e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Skelpolu - Human Mistakes,accompaniment,2.9395303740092187,2937.685153208673,7.304000064323191e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Skelpolu - Together Alone,vocals,4.268560732575123,1753.0748083591461,4.773999989993172e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Skelpolu - Together Alone,accompaniment,-4.268552075447809,656.0618643658236,4.773999989993172e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Sweet Lights - You Let Me Down,vocals,0.09954128391404672,3054.5887722074986,6.344999974317034e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Sweet Lights - You Let Me Down,accompaniment,-0.09954098677562997,2985.3711719494313,6.344999974317034e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Swinging Steaks - Lost My Way,vocals,2.00829257225182,1779.1525184838101,3.976000016336911e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Swinging Steaks - Lost My Way,accompaniment,-2.0082903944089256,1120.4272057581693,3.976000016336911e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,The Long Wait - Back Home To Blue,vocals,1.1367909672230738,2232.9226563721895,2.791999918372312e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,The Long Wait - Back Home To Blue,accompaniment,-1.1367970051700718,1718.677205041051,2.791999918372312e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Blood To Bone,vocals,1.9763704228177892,1345.6211342671886,4.313999966143456e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Blood To Bone,accompaniment,-1.9763751175222233,853.6616965644062,4.313999966143456e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Facade,vocals,-1.7391390394623247,3628.8345588278025,3.475999960755871e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Facade,accompaniment,1.7391377631769265,5416.032074406743,3.475999960755871e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Pennies,vocals,2.474247231893372,2965.771221430972,3.927999955521955e-06
+2026-11-27,musdb7_phone,mixture,,,validation,False,Young Griffo - Pennies,accompaniment,-2.47424791918513,1677.694890556857,3.927999955521955e-06
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Goodbye Bolero,vocals,11.120947409314283,830.7608628664166,9.848254620000034
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,9.846530728724014,619.4888539444655,9.848254620000034
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Velvet Curtain,vocals,5.00830064925514,1622.721374171786,8.059525510000071
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,7.551806377732179,2914.7011632202193,8.059525510000071
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,AvaLuna - Waterduct,vocals,4.221550282084044,1673.326677247882,8.15810513100007
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,AvaLuna - Waterduct,accompaniment,4.398137230865632,1742.7718218201771,8.15810513100007
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Drumtracks - Ghost Bitch,vocals,11.516639083362644,2208.318457509391,8.354450106999934
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Drumtracks - Ghost Bitch,accompaniment,10.806391018050729,1875.1521829366684,8.354450106999934
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Giselle - Moss,vocals,5.858516879401988,2395.526799213141,8.407947622999927
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Giselle - Moss,accompaniment,5.353876599850352,2132.7355859838426,8.407947622999927
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,11.871663239223743,1560.2375921159983,8.587828779999995
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,9.720852963896728,950.8466688832268,8.587828779999995
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Human Mistakes,vocals,4.419631082702894,1492.9755520150065,8.584692524999923
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Human Mistakes,accompaniment,7.359160819886617,2937.685153208673,8.584692524999923
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Together Alone,vocals,12.24047105216846,1753.0748083591461,9.018631919000086
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Together Alone,accompaniment,7.971913702125587,656.0618643658236,9.018631919000086
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Sweet Lights - You Let Me Down,vocals,1.8222069734443722,3054.5887722074986,11.534135399999968
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Sweet Lights - You Let Me Down,accompaniment,1.722665925721335,2985.3711719494313,11.534135399999968
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Swinging Steaks - Lost My Way,vocals,11.271141523432984,1779.1525184838101,9.096899202000031
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Swinging Steaks - Lost My Way,accompaniment,9.262837297823442,1120.4272057581693,9.096899202000031
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,The Long Wait - Back Home To Blue,vocals,10.491444266778993,2232.9226563721895,9.316688013999965
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,The Long Wait - Back Home To Blue,accompaniment,9.354647185992986,1718.677205041051,9.316688013999965
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Blood To Bone,vocals,10.445215563835596,1345.6211342671886,9.25387178099993
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Blood To Bone,accompaniment,8.468829926881474,853.6616965644062,9.25387178099993
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Facade,vocals,8.781010746203876,3628.8345588278025,11.744891686000074
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Facade,accompaniment,10.520148994162392,5416.032074406743,11.744891686000074
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Pennies,vocals,11.638745332831718,2965.771221430972,8.863444761999972
+2026-11-27,musdb7_phone,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Pennies,accompaniment,9.164481557753728,1677.694890556857,8.863444761999972
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Goodbye Bolero,vocals,1.569299074599779,830.7608628664166,0.08549257699996815
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,0.2948725972044379,619.4888539444655,0.08549257699996815
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Velvet Curtain,vocals,-2.4632029908885107,1622.721374171786,0.09133767299999818
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,0.08029700290642841,2914.7011632202193,0.09133767299999818
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,AvaLuna - Waterduct,vocals,1.481998956312983,1673.326677247882,0.09076550899999347
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,AvaLuna - Waterduct,accompaniment,1.6585951551633515,1742.7718218201771,0.09076550899999347
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Drumtracks - Ghost Bitch,vocals,1.3215689452165043,2208.318457509391,0.08936374099994282
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Drumtracks - Ghost Bitch,accompaniment,0.6113190711397176,1875.1521829366684,0.08936374099994282
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Giselle - Moss,vocals,-1.4860975568466626,2395.526799213141,0.09206380500006617
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Giselle - Moss,accompaniment,-1.9907396986735213,2132.7355859838426,0.09206380500006617
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,2.834042634656779,1560.2375921159983,0.09240055400005076
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,0.6832374656861242,950.8466688832268,0.09240055400005076
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Human Mistakes,vocals,-2.611692626735408,1492.9755520150065,0.09032959900002879
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Human Mistakes,accompaniment,0.32783213910561526,2937.685153208673,0.09032959900002879
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Together Alone,vocals,3.0423124953057306,1753.0748083591461,0.09605788799990478
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Together Alone,accompaniment,-1.2262406640832793,656.0618643658236,0.09605788799990478
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Sweet Lights - You Let Me Down,vocals,0.05352014079824375,3054.5887722074986,0.09542096699999547
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Sweet Lights - You Let Me Down,accompaniment,-0.046020706400798236,2985.3711719494313,0.09542096699999547
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Swinging Steaks - Lost My Way,vocals,2.593825946992902,1779.1525184838101,0.10080505099995207
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Swinging Steaks - Lost My Way,accompaniment,0.585535785348167,1120.4272057581693,0.10080505099995207
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,The Long Wait - Back Home To Blue,vocals,1.2827957183992478,2232.9226563721895,0.17701269399992725
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,The Long Wait - Back Home To Blue,accompaniment,0.1460054875618307,1718.677205041051,0.17701269399992725
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Blood To Bone,vocals,1.1986034461313793,1345.6211342671886,0.10541703000001235
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Blood To Bone,accompaniment,-0.7777713839310387,853.6616965644062,0.10541703000001235
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Facade,vocals,-1.4673625665356058,3628.8345588278025,0.09549489300002278
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Facade,accompaniment,0.2717762486252726,5416.032074406743,0.09549489300002278
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Pennies,vocals,2.2554116557075514,2965.771221430972,0.0890746790000776
+2026-11-27,musdb7_phone,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Pennies,accompaniment,-0.2188366936139985,1677.694890556857,0.0890746790000776
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Alexander Ross - Goodbye Bolero,vocals,1.4809664898615502,873.5301919337362,1.5599998732795939e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,-1.480961855600007,621.1279827756807,1.5599998732795939e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Alexander Ross - Velvet Curtain,vocals,-2.1348649124759365,1281.199627793394,5.7810000271274475e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,2.134874387174442,2094.610648316331,5.7810000271274475e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,AvaLuna - Waterduct,vocals,-1.8744400693870178,1292.906372949481,4.060000037497957e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,AvaLuna - Waterduct,accompaniment,1.874441868941,1990.7249246593565,4.060000037497957e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Drumtracks - Ghost Bitch,vocals,2.8014759631532273,1542.2384708821774,4.3679999635060085e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Drumtracks - Ghost Bitch,accompaniment,-2.8014724507580757,809.1032198956236,4.3679999635060085e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Giselle - Moss,vocals,3.5353687002513605,2332.673658666201,4.724000064015854e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Giselle - Moss,accompaniment,-3.5353620928941893,1033.5168265029788,4.724000064015854e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,2.492453038304688,1276.9244164768606,3.015999936906155e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,-2.4924594599371903,719.3156282566488,3.015999936906155e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Skelpolu - Human Mistakes,vocals,0.8539801496061593,1014.1882082112134,4.8829999741428765e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Skelpolu - Human Mistakes,accompaniment,-0.8539794305060486,833.1445163171738,4.8829999741428765e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Skelpolu - Together Alone,vocals,4.687346011543216,1380.566267369315,4.065999974045553e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Skelpolu - Together Alone,accompaniment,-4.687338789972665,469.1625289982185,4.065999974045553e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Sweet Lights - You Let Me Down,vocals,2.2967664471401896,2038.4416961623356,4.029999900012626e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Sweet Lights - You Let Me Down,accompaniment,-2.2967640239364866,1201.2178010661155,4.029999900012626e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Swinging Steaks - Lost My Way,vocals,4.7615566248654435,1319.7324015423656,4.0439999793306924e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Swinging Steaks - Lost My Way,accompaniment,-4.761554757607901,440.8902753377333,4.0439999793306924e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,The Long Wait - Back Home To Blue,vocals,3.1809098658301997,2203.588666697964,3.490000153760775e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,The Long Wait - Back Home To Blue,accompaniment,-3.180914442337728,1059.348690056242,3.490000153760775e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Blood To Bone,vocals,2.0661482078495954,1185.713710386306,3.7610000163113e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Blood To Bone,accompaniment,-2.0661441988523355,736.826602214016,3.7610000163113e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Facade,vocals,-0.9402560136563791,3012.5161365736276,4.174999958195258e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Facade,accompaniment,0.940256897037216,3740.719181621447,4.174999958195258e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Pennies,vocals,3.00831563349699,2092.373485653661,3.256000127294101e-06
+2026-11-27,musdb7_narrowband,mixture,,,validation,False,Young Griffo - Pennies,accompaniment,-3.008308504907944,1046.6667999485508,3.256000127294101e-06
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Goodbye Bolero,vocals,9.84408405345628,873.5301919337362,9.681967278999991
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,8.36313378026093,621.1279827756807,9.681967278999991
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Velvet Curtain,vocals,3.4226381092262455,1281.199627793394,9.321092470000167
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,5.557505503556365,2094.610648316331,9.321092470000167
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,AvaLuna - Waterduct,vocals,4.015633837700191,1292.906372949481,9.546722735000003
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,AvaLuna - Waterduct,accompaniment,5.890073131801433,1990.7249246593565,9.546722735000003
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Drumtracks - Ghost Bitch,vocals,10.022857158881584,1542.2384708821774,9.542993324999998
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Drumtracks - Ghost Bitch,accompaniment,7.221362623698235,809.1032198956236,9.542993324999998
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Giselle - Moss,vocals,7.832254939194877,2332.673658666201,9.438764703999823
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Giselle - Moss,accompaniment,4.296880851987751,1033.5168265029788,9.438764703999823
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,9.478732273604278,1276.9244164768606,9.635467054999935
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,6.98627125602409,719.3156282566488,9.635467054999935
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Human Mistakes,vocals,5.85833431060485,1014.1882082112134,9.675643433999994
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Human Mistakes,accompaniment,5.004344403199996,833.1445163171738,9.675643433999994
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Together Alone,vocals,12.317292441462747,1380.566267369315,9.636002530000042
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Skelpolu - Together Alone,accompaniment,7.629942716460521,469.1625289982185,9.636002530000042
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Sweet Lights - You Let Me Down,vocals,2.1782639071153556,2038.4416961623356,10.064171275000035
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Sweet Lights - You Let Me Down,accompaniment,-0.11849673167907367,1201.2178010661155,10.064171275000035
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Swinging Steaks - Lost My Way,vocals,6.476735988873977,1319.7324015423656,9.438967534999847
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Swinging Steaks - Lost My Way,accompaniment,1.7151801940688274,440.8902753377333,9.438967534999847
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,The Long Wait - Back Home To Blue,vocals,9.371128648204657,2203.588666697964,9.611596278999968
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,The Long Wait - Back Home To Blue,accompaniment,6.1902248269124,1059.348690056242,9.611596278999968
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Blood To Bone,vocals,9.589503787944176,1185.713710386306,8.98468060900018
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Blood To Bone,accompaniment,7.523357762485407,736.826602214016,8.98468060900018
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Facade,vocals,5.022959611301815,3012.5161365736276,9.54612351899982
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Facade,accompaniment,5.963217008214521,3740.719181621447,9.54612351899982
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Pennies,vocals,11.017290378099423,2092.373485653661,9.298184637000077
+2026-11-27,musdb7_narrowband,UVR-MDX-NET-Inst_HQ_3,55657dd70583b0fedfba5f67df11d711,,validation,False,Young Griffo - Pennies,accompaniment,8.00895009504378,1046.6667999485508,9.298184637000077
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Goodbye Bolero,vocals,1.6841691915199297,873.5301919337362,0.15724198199995953
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Goodbye Bolero,accompaniment,0.20320435387173202,621.1279827756807,0.15724198199995953
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Velvet Curtain,vocals,-1.0803522573296283,1281.199627793394,0.10021890999996685
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Alexander Ross - Velvet Curtain,accompaniment,1.0545145054774139,2094.610648316331,0.10021890999996685
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,AvaLuna - Waterduct,vocals,-0.7216791907156801,1292.906372949481,0.0995389750000868
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,AvaLuna - Waterduct,accompaniment,1.152764151804553,1990.7249246593565,0.0995389750000868
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Drumtracks - Ghost Bitch,vocals,2.2126078672381913,1542.2384708821774,0.08676835300002494
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Drumtracks - Ghost Bitch,accompaniment,-0.5888716628748276,809.1032198956236,0.08676835300002494
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Giselle - Moss,vocals,-0.08067555131323434,2332.673658666201,0.10804679199986822
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Giselle - Moss,accompaniment,-3.616039022255112,1033.5168265029788,0.10804679199986822
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Phre The Eon - Everybody's Falling Apart,vocals,2.398018896696331,1276.9244164768606,0.09020493000002716
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Phre The Eon - Everybody's Falling Apart,accompaniment,-0.09443706626982885,719.3156282566488,0.09020493000002716
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Human Mistakes,vocals,0.6603248467997723,1014.1882082112134,0.08511787400016146
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Human Mistakes,accompaniment,-0.19365299554626988,833.1445163171738,0.08511787400016146
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Together Alone,vocals,2.946966850652256,1380.566267369315,0.08364623499983281
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Skelpolu - Together Alone,accompaniment,-1.7403785894932386,469.1625289982185,0.08364623499983281
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Sweet Lights - You Let Me Down,vocals,1.33409566821875,2038.4416961623356,0.08133305000001201
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Sweet Lights - You Let Me Down,accompaniment,-0.9626642279494114,1201.2178010661155,0.08133305000001201
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Swinging Steaks - Lost My Way,vocals,2.406346884391756,1319.7324015423656,0.09836776199995256
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Swinging Steaks - Lost My Way,accompaniment,-2.355209304067109,440.8902753377333,0.09836776199995256
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,The Long Wait - Back Home To Blue,vocals,2.102788665937956,2203.588666697964,0.08830389800004923
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,The Long Wait - Back Home To Blue,accompaniment,-1.0781204233360284,1059.348690056242,0.08830389800004923
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Blood To Bone,vocals,1.2187684851900085,1185.713710386306,0.08883638699990115
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Blood To Bone,accompaniment,-0.8473778339999294,736.826602214016,0.08883638699990115
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Facade,vocals,-0.2802427647146476,3012.5161365736276,0.09274932500011346
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Facade,accompaniment,0.6600148622639678,3740.719181621447,0.09274932500011346
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Pennies,vocals,1.8490411403573095,2092.373485653661,0.08735982500002137
+2026-11-27,musdb7_narrowband,Benchmark_CentreChannel,f01b94fa57838f02fa167d9cfce6ebd5,,validation,False,Young Griffo - Pennies,accompaniment,-1.159274494053848,1046.6667999485508,0.08735982500002137

@@ -84,6 +84,13 @@ is_dnd_compatible = False
 Drag and drop is then disabled; choose files with the **Select Input** and
 **Select Output** buttons.
 
+### Double-clicking a file in the "Selected Inputs" window
+
+On Linux, UVR v5.6 tries to open the file's folder with macOS's `open`
+command. Where that command is missing (Fedora, for example), the double-click
+fails with `FileNotFoundError: 'open'`. This is harmless: processing is not
+affected.
+
 ## Verification
 
 Run on 2026-11-12, CPU only (Intel Core i7-1165G7, no CUDA), on the
@@ -681,3 +688,987 @@ The clips are chosen from the CSV:
   clean, by up to 3.4 dB ("Cristina Vane - So Easy"). This is the louder
   relative vocals again: on the same clips, the gain over the mixture still
   drops.
+
+## Small network from scratch (T3-08)
+
+The subject asks for a small network (a few layers at most), trained from
+scratch, added to the GUI and compared with the benchmark, on several
+datasets, possibly with data augmentation. A poor result is acceptable if it
+is analysed.
+
+### Model
+
+`SmallMaskNet` (`task3_uvr/small_nn.py`) has **37,746 parameters**, about
+440 times fewer than HQ 3 (16.7 M). It follows UVR's MDX-Net contract: input
+`[B, 4, 2048, 256]` (L-re, L-im, R-re, R-im), output the vocal spectrogram
+with the same shape. UVR computes the accompaniment as mixture − vocals.
+
+| Step | Layer | Output | Parameters |
+| --- | --- | --- | --- |
+| 1 | Magnitude of each channel, then `log1p` | `[B, 2, 2048, 256]` | 0 |
+| 2 | Conv 3×3, 2 → 16, plus a learned bias per frequency bin, ReLU | `[B, 16, 2048, 256]` | 304 + 32,768 |
+| 3 | Conv 3×3, dilation 2, 16 → 16, ReLU | same | 2,320 |
+| 4 | Conv 3×3, dilation 4, 16 → 16, ReLU | same | 2,320 |
+| 5 | Conv 1×1, 16 → 2, sigmoid: one mask per channel | `[B, 2, 2048, 256]` | 34 |
+| 6 | Each mask multiplies the real and imaginary parts of its channel | `[B, 4, 2048, 256]` | 0 |
+
+The receptive field is 15 bins × 15 frames, about 160 Hz × 350 ms.
+
+Why a mask on the magnitude:
+
+- **The output can only remove energy.** The mask lies in [0, 1], so each
+  bin of the estimate is a fraction of the mixture's. A network this small
+  cannot produce a spectrogram from scratch: values span several orders of
+  magnitude, and real and imaginary parts swing in sign from bin to bin.
+  Deciding which bins are vocal is easier. At initialisation the mask is
+  about 0.5 everywhere, already a sensible estimate.
+- **`log1p` of the magnitude** compresses that range before the
+  convolutions, which see levels in decibel-like steps.
+- **The mixture's phase is kept.** This is also the method's ceiling: where
+  vocals and accompaniment overlap in a bin, no mask recovers the vocal phase.
+- **A bias per frequency bin.** A convolution treats every frequency the
+  same; vocals do not. The 32,768 bias values, most of the model, let each
+  bin start from its own prior. The model is still convolutional in time.
+- **Both channels go into the first convolution**, so the masks can use the
+  stereo position, the benchmark's only cue: vocals are usually centred.
+
+Only `Conv`, `Relu`, `Sigmoid`, `Mul`, `Add`, `Sqrt`, `Log`, `Slice` and
+`Concat` reach the ONNX graph (opset 17, IR 8). UVR's onnxruntime 1.13.1
+loads the export and matches PyTorch within 1.1e-5 (relative 5e-7).
+
+### Data
+
+- **Training**: the 80 clips of `task3_uvr/splits/train.json`, from the
+  chosen dataset (`--dataset musdb7`, `musdb7_phone` or `musdb7_narrowband`).
+  The labels are that dataset's own stems. All clips are loaded in memory
+  (about 0.4 GB). Each step draws `--batch-size` chunks of 261,120 samples
+  (5.9 s, one UVR chunk) from the 6.8 s clips.
+- **`--remix`** (on by default): the vocals of one random clip over the
+  accompaniment of another, each at its own random position. This gives
+  80 × 80 pairs of songs instead of 80, as in the course's `make_batch`.
+  **`--no-remix`**: one clip, one position, its real mixture. *This differs
+  from the course*, whose `make_batch` draws the vocals and the
+  accompaniment at independent positions even with `remix=False`, which is
+  already a remix within the song.
+- **Validation loss**: 2 fixed chunks per clip of the 14 clips in
+  `task3_uvr/splits/validation.json` (seed 1234, never remixed), so 28
+  chunks. Every run and every evaluation uses the same audio.
+- **SDR**: the 14 validation clips and the 50 test clips, measured once after
+  training. The test set never influences training or the choice of steps.
+
+Every random draw for the batches comes from one `random.Random(seed)`. Its
+state is saved in the checkpoint.
+
+### Loss and optimisation
+
+**L1 on the spectrogram**, not on the waveform: the mean absolute difference
+between the output and the STFT of the true vocals, over the four channels.
+Real and imaginary parts are compared, so phase errors count. The 3 lowest
+bins of the target are zeroed, as UVR zeroes them in the input: the model
+cannot act on them. The loss is in linear STFT amplitude, so loud
+low-frequency bins dominate it. Adam, learning rate 1e-3, no schedule.
+
+### Commands
+
+Run from the repository root, with `ML_TEK5_MUSDB7_DIR` set (see
+[Data (T3-03)](#data-t3-03)).
+
+```bash
+# End-to-end check on CPU (about 20 s): 20 steps of batch 2 on 4 training and
+# 2 validation clips, a stop and resume at step 10, ONNX export, SDR on 2
+# validation and 2 test clips. Outputs only in task3_uvr/artifacts/smoke/.
+uv run python -m task3_uvr.train_small_nn --smoke
+
+# One run
+uv run python -m task3_uvr.train_small_nn --dataset musdb7_phone --no-remix \
+    --steps 4000 --batch-size 8 --checkpoint <dir>/SmallMaskNet_musdb7_phone_noremix.pt
+
+# Resume after an interruption: same command plus --resume. The settings that
+# define the run (dataset, remix, batch size, lr, seed) must be the same;
+# --steps may be larger, to train longer.
+uv run python -m task3_uvr.train_small_nn ... --resume
+
+# UVR's onnxruntime 1.13.1 loads the export and matches PyTorch
+uv run --project <UVR> --no-sync python -m task3_uvr.check_onnx_io \
+    --model task3_uvr/artifacts/small_nn/SmallMaskNet_musdb7_remix.onnx
+
+# All loss curves in one figure
+uv run python -m task3_uvr.plot_small_nn <dir>/SmallMaskNet_*_log.csv
+```
+
+Other options: `--seed`, `--lr`, `--device` (`auto` takes CUDA if there is
+one), `--eval-every` (100), `--checkpoint-every` (500), `--stop-after N` (save
+and stop after N steps in this session), `--sdr-splits` (none to skip the
+SDR).
+
+`--resume` continues exactly where the checkpoint stopped. The model,
+optimiser, RNG states and data generator come back, and log rows written
+after the checkpoint are dropped. On CPU a resumed run gives the same
+weights and losses as an uninterrupted one (`tests/test_small_nn.py`). On a
+GPU the batches are the same, but cuDNN may differ in the last bits. Without
+`--resume`, an existing checkpoint is an error. With `--resume` and no
+checkpoint, training starts from step 0, so the Colab cells always pass it.
+
+Outputs of a run:
+
+| File | Content | Versioned |
+| --- | --- | --- |
+| `<checkpoint>.pt` | Model, optimiser, RNG and data-generator state | no |
+| `<checkpoint>_log.csv` | Step, mean training loss since the previous row, validation loss, training time | no |
+| `<artifacts>/SmallMaskNet_<dataset>_<variant>.onnx` | Model for UVR (default `task3_uvr/artifacts/small_nn/`) | no |
+| `<artifacts>/model_data/<hash>.json` | Its UVR settings: compensate 1.0, dim_f 2048, dim_t 8, n_fft 4096, primary stem Vocals | no |
+| `<artifacts>/SmallMaskNet_..._io.npz` | One input and PyTorch's output, for `check_onnx_io` | no |
+| `results/task3_sdr_clips.csv` | Per-clip SDR, with `dataset`, `model` and `variant` (`remix`, `noremix`) | yes |
+| `results/task3_uvr.csv` | Median and mean SDR per split and stem, final training and validation loss | yes |
+| `results/task3_small_nn_loss_<dataset>_<variant>.png` | Loss curves of the run | yes |
+
+The SDR goes through `task3_uvr.mdx_inference`, the UVR v5.6 port, with the
+settings read back from the model's hash, as UVR does. Installing the model
+in the GUI (T3-09) means copying the ONNX file to
+`<UVR>/models/MDX_Net_Models/` and its JSON to `model_data/`.
+
+### Colab
+
+`task3_uvr/colab_train.ipynb` builds on `common/colab_remote_gpu_setup.ipynb`
+and is shared with T3-10. It checks the GPU, mounts Drive, clones `BRANCH`
+with the `GITHUB_TOKEN` secret and installs the task 3 packages as SETUP-05
+does. It then unzips the data to `/content/data` and sets
+`ML_TEK5_MUSDB7_DIR`. There is one cell per T3-08 run. Checkpoints, logs and
+ONNX files go to `ml_tek5_checkpoints/task3/small_nn/` on Drive. Results
+CSVs and figures are copied to `ml_tek5_checkpoints/task3/results/`
+after every run.
+
+The data comes from one archive, made locally and uploaded once:
+
+```bash
+uv run python -m task3_uvr.pack_data   # -> <musdb7 parent>/ml_tek5_task3_data.zip
+```
+
+It holds `musdb7/`, `musdb7_phone/`, `musdb7_narrowband/` (train and test)
+and `splits/`, which is 1,586 files. It is **1.39 GB** (1.56 GB of WAV;
+deflate saves only 11% on audio). Packing takes about 50 s. The script
+checks the clip counts and every CRC, and refuses to write inside the
+repository.
+
+### Time per run
+
+The smoke test takes 18 s in total, 0.58 s per step at batch 2 (CPU,
+Intel Core i7-1165G7). At batch 8 a step takes **2.5 s on this CPU**:
+batch drawing, STFT, forward and backward, measured over 10 steps. The
+convolutions take about 126 GFLOP per step. A T4 offers 8 TFLOPS in FP32,
+but batch drawing stays on the CPU and 16-channel convolutions use the GPU
+poorly. Assuming a **conservative factor of 10**, a step takes about
+0.25 s on a T4:
+
+| Steps | Training on a T4 (estimate) | Plus validation, export, SDR on 64 clips |
+| --- | --- | --- |
+| 2,000 | 8 min | about 10 min |
+| 4,000 | 17 min | about 20 min |
+| 8,000 | 33 min | about 37 min |
+
+The log's `train_seconds` column gives the real figure after the first 100
+steps.
+
+**CPU learning check** (2026-11-27, same CPU, not versioned): 300 steps of
+batch 8 on musdb7 with remix, 14 min. The validation loss fell from 0.468
+(step 10, measured in the batch-8 timing run) to 0.322 at step 300, and it
+was still falling. The training loss stayed at the validation loss's level,
+so there is no overfitting yet. Validation SDR after those 300 steps: vocals
+**2.10 dB**, accompaniment **6.21 dB** (medians, 14 clips). That beats the
+mixture reference (−3.83 / 3.83) and the benchmark (−3.92 / 0.27), and is far
+below HQ 3 (10.57 / 14.26). Learning rate 1e-3 is therefore stable.
+
+**Recommended: 4,000 steps per run** (32,000 chunks, about 20 min on a T4),
+the Colab notebook's default. If the validation curve is still falling at
+the end, raise `STEPS` and rerun the cell: the run resumes from its final
+checkpoint.
+
+### Results
+
+Four runs of 4,000 steps (batch 8, seed 0) on a Colab GPU, about 15 min of
+training each. Median global SDR in dB against each dataset's own stems, so
+that the rows compare within one dataset. The reference rows come from T3-07
+(`results/task3_reference_scores.json`). With accompaniment = mixture −
+vocals, **the gain of one stem over the mixture reference equals the raw SDR
+of the other stem**, as T3-07 showed: both stems have the same error signal.
+The accompaniment column is therefore also the vocal gain over doing nothing.
+
+| Dataset | Model | Validation vocals | Validation accompaniment | Test vocals | Test accompaniment |
+| --- | --- | --- | --- | --- | --- |
+| musdb7 | Mixture (reference) | −3.83 | 3.83 | −4.49 | 4.49 |
+| musdb7 | Benchmark_CentreChannel | −3.92 | 0.27 | −4.10 | 0.30 |
+| musdb7 | HQ 3 | 10.57 | 14.26 | 10.15 | 14.66 |
+| musdb7 | SmallMaskNet, remix | 3.28 | 7.57 | 3.50 | 8.44 |
+| musdb7 | **SmallMaskNet, no remix** | **4.09** | **8.18** | 4.06 | 8.94 |
+| musdb7_phone | Mixture (reference) | 0.92 | −0.92 | 0.35 | −0.35 |
+| musdb7_phone | Benchmark_CentreChannel | 1.30 | 0.21 | 0.60 | 0.04 |
+| musdb7_phone | HQ 3 | 10.47 | 8.82 | 9.08 | 8.25 |
+| musdb7_phone | SmallMaskNet, remix | 4.74 | 3.24 | 4.07 | 3.57 |
+| musdb7_phone | **SmallMaskNet, no remix** | **5.80** | **3.76** | 4.74 | 4.26 |
+
+Variants are compared on validation only. The test columns are there for
+reporting.
+
+![Training and validation loss of the four runs](../results/task3_small_nn_losses.png)
+
+**The small network beats the benchmark on every validation clip**, on both
+datasets, but stays far below HQ 3: by 6 dB on the accompaniment of clean
+audio, by 5 dB on phone audio.
+
+**Training without remix is better.** It beats remix on 13 of the 14
+validation clips on musdb7 (median difference +0.62 dB) and on 12 of 14 on
+musdb7_phone (+0.43 dB). T3-09 therefore uses the no-remix models. Possible
+reasons, not tested separately:
+
+- **Remixed songs are not realistic.** The vocals and accompaniment come from
+  different songs, so they share neither key, tempo nor level. On
+  musdb7_phone they also come from two different simulated rooms. The
+  validation clips are real songs.
+- **There is little overfitting to fix.** Remix adds variety, which helps a
+  model that memorises its training songs. With 37,746 parameters, this one
+  is more likely limited by its size.
+
+The losses agree: averaged over the last 10 evaluations, remix has a lower
+training loss than no remix but a higher validation loss, on both datasets.
+There is one run per variant, so the size of the gap is uncertain.
+
+Over the last 1,000 steps the validation loss was still falling slowly in
+every run except musdb7 with remix, so longer runs might gain a little more.
+
+## Fine-tuning HQ 3 on degraded audio (T3-10)
+
+`task3_uvr/finetune.py` fine-tunes `UVR-MDX-NET-Inst_HQ_3` on one degraded
+dataset and measures the validation SDR before and after, on that dataset
+and on clean musdb7 (to check that it does not forget).
+
+### Method
+
+- **Model**: HQ 3's ONNX file, converted with onnx2pytorch (T3-05). The
+  script refuses any other file (UVR hash
+  `55657dd70583b0fedfba5f67df11d711`), because it uses HQ 3's settings:
+  n_fft 6144, dim_f 3072, 256 frames, compensate 1.022.
+- **Input**: the spectrogram UVR gives HQ 3 (`mdx_inference.model_input`,
+  shared with inference). One training example is one UVR chunk of
+  261,120 samples (5.9 s), at a random position in one of the 80 clips of
+  `splits/train.json`.
+- **Target: the accompaniment.** HQ 3's primary stem is Instrumental. The
+  target is the dataset's own accompaniment, so for `musdb7_phone` it is
+  the phone-degraded accompaniment.
+- **Loss**: L1 in the time domain between compensate × iSTFT(output) and
+  the accompaniment. This is the primary stem as UVR computes it for one
+  chunk, before overlap-add. UVR's vocals are mixture − primary, so the
+  vocal error is the same signal with the opposite sign: the loss trains
+  both stems.
+- **BatchNorm stays in eval mode** for the whole run, with HQ 3's running
+  statistics (T3-05: train mode changes the output by 2.6 times its
+  largest value). Every step checks it.
+- **Optimisation**: Adam, lr **1e-6** after a linear warmup over 100 steps,
+  gradient norm clipped to 1. On the smoke test, one step at 1e-6 moved
+  the output by 0.5% of its largest value. `--freeze encoder` or
+  `--freeze all-but-last-N` trains fewer layers.
+- **Validation**: every 100 steps, the L1 loss and the per-chunk
+  accompaniment SDR on 2 fixed chunks per validation clip (seed 1234), on
+  the dataset and on clean musdb7.
+- **End of the run**: export to
+  `HQ3_ft_<dataset>_<tag>_s<steps>.onnx` (opset 17, legacy exporter
+  `dynamo=False`). Each export has its own file name and hash, with
+  `model_data/<hash>.json` holding HQ 3's settings. The script then checks
+  parity with PyTorch in onnxruntime, then in onnxruntime 1.13.1 (UVR's).
+  Last, it measures the global SDR on the 14 validation clips with the UVR
+  port, in onnxruntime, as T3-04 and T3-07 did. The test SDR is measured
+  only with `--report-test`.
+
+### Commands
+
+Run from the repository root, with `ML_TEK5_MUSDB7_DIR` and
+`ML_TEK5_UVR_DIR` set. The script finds HQ 3 in
+`<UVR>/models/MDX_Net_Models/` and onnxruntime 1.13.1 in
+`<UVR>/.venv/bin/python`; `--model` and `--ort113-python` override them.
+
+```bash
+# CPU check, about 2 min and 6 GB. Run it alone, under a memory cap, so that
+# running out of memory stops the command and not the editor.
+systemd-run --user --scope -p MemoryMax=9G -p MemorySwapMax=2G \
+    uv run python -m task3_uvr.finetune --smoke
+
+# One run (GPU)
+uv run python -m task3_uvr.finetune --dataset musdb7_phone \
+    --steps 2000 --batch-size 2 --device cuda --artifacts-dir <dir>
+
+# Resume after an interruption: same command plus --resume
+uv run python -m task3_uvr.finetune ... --resume
+
+# Before/after table again, from results/task3_sdr_clips.csv
+uv run python -m task3_uvr.finetune_report --model HQ3_ft_musdb7_phone_lr1e-06_s2000
+```
+
+Other options: `--lr`, `--warmup-steps`, `--freeze`, `--remix`, `--seed`,
+`--tag`, `--eval-every` (100), `--checkpoint-every` (250), `--stop-after N`,
+`--no-sdr`, `--sdr-backend torch` (PyTorch weights on the GPU, faster; then
+the original HQ 3 is also measured in PyTorch), `--report-test`. A run is
+named after the settings that change the model, for example
+`HQ3_ft_musdb7_phone_lr1e-06`. `--resume` refuses a checkpoint saved with
+other settings.
+
+Outputs of a run:
+
+| File | Content | Versioned |
+| --- | --- | --- |
+| `<artifacts>/HQ3_ft_<run>.pt` | Model, optimiser, scheduler, RNG and data-generator state (267 MB) | no |
+| `<artifacts>/HQ3_ft_<run>_log.csv` | Step, learning rate, training loss and gradient norm since the previous row, validation loss and SDR on the dataset and on clean musdb7 | no |
+| `<artifacts>/HQ3_ft_<run>_s<steps>.onnx` | Fine-tuned model for UVR (67 MB) | no |
+| `<artifacts>/model_data/<hash>.json` | Its UVR settings, HQ 3's | no |
+| `results/task3_sdr_clips.csv` | Per-clip SDR, `variant` `onnx` (or `torch`) | yes |
+| `results/task3_uvr.csv` | Median and mean SDR, final losses | yes |
+| `results/task3_finetune_before_after.csv` | Before/after table | yes |
+| `results/task3_finetune.json` | Run summary: settings, export checks, weight change, medians | yes |
+| `results/task3_finetune_loss_<run>.png` | Loss curves | yes |
+
+### Smoke test
+
+`--smoke` checks the whole pipeline on CPU with as little memory as
+possible: 2 torch threads, batch 1, one training step, one training clip
+and one validation clip. It runs in four phases, with `gc.collect()`
+between them and the peak RSS of each:
+
+1. **lr 0, forward only** (`torch.no_grad()`, no optimiser): on one
+   validation chunk, the converted model's output must match HQ 3 in
+   onnxruntime. The training estimate must match UVR's inference path for
+   that chunk.
+2. **One step at lr 1e-6**, then the checkpoint. All 166 tensors must
+   change; the BatchNorm statistics must not.
+3. **Resume** in a new trainer: same step, same weights.
+4. **End of a run**: export, parity, onnxruntime 1.13.1, settings JSON, SDR
+   of HQ 3 and of the export on one validation clip (phone and clean), and
+   the before/after table.
+
+Result on 2026-11-27 (Intel Core i7-1165G7, 15 GB RAM, torch 2.15.0,
+onnx2pytorch 0.6.0, onnxruntime 1.31.1 and 1.13.1): **passed**, 124 s in
+total.
+
+| Phase | Time | Peak RSS |
+| --- | --- | --- |
+| 1. lr 0, forward | 10 s | 2.7 GB |
+| 2. One training step (19 s for the step) | 44 s | 5.4 GB |
+| 3. Resume | 0.4 s | 1.4 GB |
+| 4. Export and SDR | 69 s | 5.9 GB |
+| onnxruntime 1.13.1 check (subprocess) | | 3.7 GB |
+
+Whole command (`/usr/bin/time -v`): 6.0 GB. The lr-0 output matches
+onnxruntime to 9.2e-7 of its largest value. The exported model matches
+PyTorch to 6.7e-7, and 7.5e-7 in onnxruntime 1.13.1. After one step the SDR
+moves by +0.003 dB on phone and +0.006 dB on clean (one clip each): the
+step only checks the plumbing, not learning.
+
+An earlier smoke (two runs of 2 steps, two exports, SDR on 2 clips) also
+passed, but it took 7 min and 6.2 GB with 4 threads. A second heavy
+command next to it ran a 15 GB laptop out of memory, hence the cap above.
+
+### GPU settings and time
+
+One training step at batch 1 peaks at 5.4 GB on CPU with 2 threads (6.7 GB
+with 4 threads in T3-05), most of it activations. **Batch 2** should fit
+on a 16 GB GPU (T4, P100, L4), and batch 4 on a 40 GB A100. The log line at
+the end of each session gives `CUDA peak`; `task3_finetune.json` stores it
+as `cuda_peak_gb`.
+
+Estimate for **2,000 steps of batch 2 on a T4**, not measured: the step
+time assumes the GPU is about 25 times faster than 2 CPU threads (18.7 s
+per step of batch 1). Check it against the log's `train_seconds` after the
+first 100 steps:
+
+| Part | Estimate |
+| --- | --- |
+| Training, about 1.5 s per step | 50 min |
+| Validation every 100 steps (56 chunks each time) | 4 min |
+| Checkpoints every 250 steps (267 MB to Drive) | 2 min |
+| SDR in onnxruntime on CPU: 14 clips × (HQ 3 on phone, fine-tuned on phone and clean), about 25 s per clip on 2 vCPUs | 18 min |
+| **Total** | **about 1 h 15 min** |
+
+The clean musdb7 rows of the original HQ 3 are already in
+`results/task3_sdr_clips.csv`, so they are not measured again. The phone
+rows are measured on the first run; their medians must match T3-07
+(10.47 / 8.82). If they do not, the script prints a warning.
+
+2,000 steps of batch 2 draw 4,000 chunks from 80 clips of 6.8 s, which is
+about 50 passes over the training audio. If the validation loss is still
+falling at the end, raise `--steps`: the run resumes from its checkpoint.
+
+### Colab
+
+Section 8 of `task3_uvr/colab_train.ipynb`:
+
+1. Upload `UVR-MDX-NET-Inst_HQ_3.onnx` once to
+   `ml_tek5_checkpoints/task3/models/`. The data zip from T3-08 is already
+   in `ml_tek5_checkpoints/task3/`.
+2. Push the branch that `BRANCH` names in section 3 of the notebook.
+3. Runtime: T4 GPU. Run sections 1-5, then section 8: the first cell checks
+   the model file and the GPU. The second installs onnxruntime 1.13.1 in a
+   Python 3.10 environment with `uv`. The third defines `finetune()`
+   (batch 2, or 4 on a GPU with more than 30 GB).
+4. Run the `finetune("musdb7_phone")` cell. After a disconnect, rerun
+   sections 1-5 and the same cell: it resumes from the last checkpoint.
+5. Copy `ml_tek5_checkpoints/task3/results/` into the local `results/` and
+   commit it. Checkpoints and ONNX files stay on Drive.
+
+### Kaggle
+
+Kaggle works as a fallback when Colab's GPU quota runs out: 30 GPU hours a
+week, sessions of up to 12 hours. The notebook's Drive cells do not apply:
+
+- **Accelerator**: "GPU T4 x2" (the script uses one GPU). Prefer it to
+  the P100, whose compute capability 6.0 recent PyTorch builds may no
+  longer support.
+- **Internet**: on, in the notebook settings (it needs a phone-verified
+  account), for `git clone` and `pip`.
+- **Token**: Add-ons > Secrets > `GITHUB_TOKEN`, then
+  `from kaggle_secrets import UserSecretsClient` and
+  `UserSecretsClient().get_secret("GITHUB_TOKEN")` instead of
+  `google.colab.userdata`.
+- **Data**: upload `ml_tek5_task3_data.zip` and
+  `UVR-MDX-NET-Inst_HQ_3.onnx` as one private Kaggle dataset. Kaggle
+  unpacks the zip; the dataset appears read-only under
+  `/kaggle/input/<dataset>/`. Set `ML_TEK5_MUSDB7_DIR` to its `musdb7`
+  folder and pass `--model` with the ONNX path; skip the unzip cell.
+- **Outputs**: only `/kaggle/working/` (20 GB) survives, and only in a
+  committed run ("Save Version" > "Save & Run All"). Run the whole notebook
+  that way, with `--artifacts-dir /kaggle/working/finetune`. At the end,
+  copy `results/task3_*` to `/kaggle/working/results/`. A 2,000-step run
+  fits in one 12-hour session, so resuming across sessions is not needed.
+- **onnxruntime 1.13.1**: same `uv` cell as on Colab (Kaggle's Python is
+  newer than 3.10).
+
+### Results
+
+One run on musdb7_phone on a Colab GPU: lr 1e-6, batch 2, 2,000 steps, 64 min
+of training (1.9 s per step) and 10.8 GB of GPU memory at peak. The exported
+model passes the onnxruntime 1.13.1 check.
+
+Global SDR on the 14 validation clips, in dB, against each dataset's own
+stems. "Before" is the original HQ 3, with the same medians as in T3-07. Two
+differences are reported because they do not say the same thing: between the
+two medians, and the median over clips of each clip's own change (paired).
+
+| Data | Stem | HQ 3 (before) | Fine-tuned on musdb7_phone | Difference of medians | Paired difference, median (mean) | Clips improved |
+| --- | --- | --- | --- | --- | --- | --- |
+| musdb7_phone | vocals | 10.47 | 10.89 | +0.43 | +0.10 (+0.77) | 10/14 |
+| musdb7_phone | accompaniment | 8.82 | **9.26** | +0.45 | +0.10 (+0.77) | 10/14 |
+| musdb7 (clean) | vocals | 10.57 | 10.46 | −0.11 | +0.01 (+0.17) | 8/14 |
+| musdb7 (clean) | accompaniment | 14.26 | 14.20 | −0.06 | +0.01 (+0.17) | 8/14 |
+
+![Training and validation loss of the fine-tuning](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06.png)
+
+**On phone audio, the gain comes from a few clips.** The median accompaniment
+SDR rises by 0.45 dB, but the typical clip gains only 0.10 dB. Five clips
+carry the gain: Giselle - Moss (+5.4 dB), Sweet Lights - You Let Me Down
+(+2.1), Young Griffo - Pennies (+1.4), Alexander Ross - Velvet Curtain (+1.2)
+and Skelpolu - Human Mistakes (+0.8). The other nine change by at most
+0.31 dB, up or down.
+
+**On clean audio, the model forgets almost nothing.** The accompaniment median
+falls by 0.06 dB. No clip loses more than 0.4 dB, and two gain more than 1 dB.
+
+**The gain is made in the first 200 steps, then plateaus.** Three quarters of
+the total drop in phone validation loss happens by step 200, and the
+validation SDR barely moves afterwards. This run alone does not explain why.
+T3-11 tests two hypotheses:
+
+- **The learning rate is too low.** At 1e-6 the weights may barely move after
+  the first steps.
+- **There are too few training clips** (80), so more steps on the same audio
+  bring nothing new.
+
+To rebuild the table with `finetune_report`, the per-clip CSV needs the
+original HQ 3 on musdb7_phone. Those rows come from T3-07 (PR #26).
+
+For reference, HQ 3 on `musdb7_narrowband` (T3-07): vocals 8.60,
+accompaniment 6.08. Choose settings on validation only. Report the test SDR
+once, for the final model.
+
+## Exploring fine-tuning settings (T3-11)
+
+In T3-10, the gain on phone audio was made in the first 200 steps, then
+stopped. T3-11 tests two possible reasons:
+
+- **lr 1e-6 is too low** (runs A and B use 1e-5);
+- **there are too few training clips** (run C turns remix on, which makes new
+  mixtures from the same 80 clips).
+
+### Runs
+
+All runs train on `musdb7_phone` with batch 2 and a 100-step warmup. They are
+in section 9 of `task3_uvr/colab_train.ipynb`, one cell per run. Each run's
+settings are in its name, for example
+`HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix`, so no run
+overwrites another.
+
+Median accompaniment SDR in dB on the 14 validation clips. The change in
+brackets is against the original HQ 3. "Clips improved" counts the clips
+whose SDR is higher than with the original HQ 3.
+
+| Run | lr | Steps | Frozen | Remix | Training time | Phone | Clean | Phone clips improved | Clean clips improved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Original HQ 3 | | | | | | 8.82 | 14.26 | | |
+| T3-10 | 1e-6 | 2,000 | none | off | 64 min | 9.26 (+0.45) | 14.20 (−0.06) | 10/14 | 8/14 |
+| A | 1e-5 | 1,000 | none | off | 28 min | 9.24 (+0.42) | 14.08 (−0.19) | 8/14 | 4/14 |
+| B | 1e-5 | 1,000 | encoder | off | 18 min | 9.09 (+0.28) | 14.06 (−0.20) | 9/14 | 4/14 |
+| **C** | 1e-6 | 2,000 | none | on | 56 min | **9.33 (+0.51)** | 14.20 (−0.06) | **11/14** | 6/14 |
+
+The training time is measured (`train_seconds` in `task3_finetune.json`). It
+counts the training steps only, without validation, checkpoints, export or
+SDR.
+All runs used one Colab GPU, but **the GPU model was not recorded**, and the
+step time differs between sessions (1.9 s per step for T3-10, 1.7 s for A
+and C). GPU memory at peak was 10.8 GB, and 7.1 GB for B. The issue asks for
+at least 4 variants: T3-10, A, B and C. Every exported model passes the
+onnxruntime 1.13.1 check.
+
+### Choosing the best model
+
+On validation only; the test set is never used to choose.
+
+1. Discard the runs whose clean accompaniment drops by more than about 0.2 dB
+   from the original HQ 3 (14.26 dB).
+2. Among the others, take the highest phone accompaniment SDR.
+3. If two runs are close, prefer the one that improves more clips: in T3-10, a
+   few clips carried the gain.
+
+The last cell of section 9 prints this comparison. The test SDR is measured
+once, for the chosen model.
+
+### Results
+
+Rule 1 keeps every run: A (−0.19 dB) and B (−0.20 dB) are right at the
+limit, T3-10 and C lose 0.06 dB. Rule 2 picks **C**, which also improves the
+most phone clips (11/14), so rule 3 agrees.
+
+The medians hide how close the runs are. Below, each run is compared with
+T3-10 clip by clip: the median over the 14 validation clips of each clip's
+change in accompaniment SDR, in dB, with the mean in brackets.
+
+| Run | Phone vs T3-10 | Phone clips better than T3-10 | Clean vs T3-10 | Clean clips better than T3-10 |
+| --- | --- | --- | --- | --- |
+| A (lr 1e-5) | −0.03 (−0.03) | 6/14 | −0.11 (+0.02) | 4/14 |
+| B (lr 1e-5, encoder frozen) | −0.17 (−0.22) | 5/14 | −0.13 (−0.18) | 3/14 |
+| C (remix) | +0.03 (+0.05) | 8/14 | +0.15 (+0.24) | 10/14 |
+
+![Training and validation loss of run A](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix.png)
+
+![Training and validation loss of run B](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix.png)
+
+![Training and validation loss of run C](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix.png)
+
+**"lr 1e-6 is too low" is not supported.** At lr 1e-5, A does not beat
+T3-10 on phone audio (−0.03 dB, better on 6 of 14 clips) and it hurts clean
+audio: only 4 of 14 clean clips improve on the original HQ 3. Its phone
+validation loss is lowest around steps 200-400, then rises a little, so a
+larger lr reaches the same plateau and then drifts.
+
+**Freezing the encoder does not protect clean audio.** B loses as much on
+clean audio as A (4 of 14 clips improved), and its phone median is the lowest
+of the four runs (9.09 dB). It does save about a third of the GPU memory (7.1 GB instead of 10.8 GB) and of
+the time per step (1.1 s instead of 1.7 s).
+
+**"Too few training clips" is only weakly supported.** Remix (C) gives the
+best phone median, but clip by clip it only ties T3-10 on phone audio
+(+0.03 dB, better on 8 of 14 clips). Its clearest benefit is on clean audio:
++0.15 dB over T3-10, better on 10 of 14 clips. Its validation loss also
+flattens after about 400 steps, as in T3-10.
+
+**The differences are small.** Clip by clip, no run differs from T3-10 by
+more than 0.2 dB (median), on 14 clips and with one run per setting, so these
+trends are suggestive, not proven.
+
+**Remix hurt the small network trained from scratch (T3-08) but helps
+fine-tuning**, mostly by protecting clean audio. One possible reason, not
+tested: HQ 3 has already learned real songs, so the unrealistic remixed
+songs add variety without having to teach the model what a song sounds
+like.
+
+### Chosen model for T3-12
+
+Run C: `HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx`,
+UVR hash `0df5b48dc3f0281d0f026fd53d63918d`, with HQ 3's settings in
+`model_data/0df5b48dc3f0281d0f026fd53d63918d.json`. The ONNX file and its
+settings are on Drive in `ml_tek5_checkpoints/task3/finetune/`; T3-12 uses a
+local copy in `task3_uvr/artifacts/finetune/` (git-ignored). Its test SDR is
+measured once, in T3-13.
+
+## Small network in the GUI (T3-09)
+
+The two no-remix models of T3-08, the best on validation, run in UVR like any
+other MDX-Net model.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_small_nn --uvr-dir <UVR>
+```
+
+This copies each ONNX file to `<UVR>/models/MDX_Net_Models/` and its settings
+to `model_data/<hash>.json`, where UVR finds them from the model's hash. It
+never replaces a file: if a different file with the same name exists, it stops
+before copying anything. To install other models, give their ONNX paths.
+
+### Process a clip
+
+1. Start UVR. If it was open during the install, restart it.
+2. Choose the process method **MDX-Net** and the model.
+3. Set **Segment Size 256** and **Overlap Default**, with **GPU Conversion**
+   off, WAV output and **PCM_16**.
+4. Turn on **Settings > Additional Settings > Model Test Mode**. Every clip's
+   input is called `mixture.wav`, so the model name keeps the outputs apart.
+5. Select the input and the output folder, then **Start Processing**.
+
+### Comparison with the pipeline and the other models
+
+Run on the test clip "Al James - Schoolboy Facination", clean and phone:
+
+```bash
+uv run python -m task3_uvr.small_nn_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The small networks work the same inside UVR.** On the same input, the GUI's
+16-bit output differs from our pipeline's by at most 1 LSB, on at most 80 of
+the 600,064 samples of a stem. The benchmark's output is identical.
+
+SDR in dB against the dataset's own stems, on this one test clip (for
+illustration, not for choosing a model). The HQ 3 rows, and the benchmark on
+phone audio, come from our pipeline; the other rows were also made in the GUI
+and have the same SDR to 0.01 dB.
+
+| Audio | Model | Vocals | Accompaniment | Also made in the GUI |
+| --- | --- | --- | --- | --- |
+| Clean | Benchmark_CentreChannel | −0.46 | 0.65 | yes |
+| Clean | SmallMaskNet, no remix | 3.43 | 4.55 | yes |
+| Clean | HQ 3 | 10.45 | 11.56 | T3-04 |
+| Phone | Benchmark_CentreChannel | 2.13 | 0.16 | no |
+| Phone | SmallMaskNet (phone), no remix | 5.19 | 3.22 | yes |
+| Phone | HQ 3 | 9.39 | 7.42 | no |
+
+The numbers are in `results/task3_small_nn_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_small_nn/` (not versioned) has one "compare" file
+per clip, with 0.5 s of silence between the parts: the mixture, then the vocals
+of the benchmark, of the small network and of HQ 3.
+
+These are the subjective impressions of one listener, on one clip.
+
+**Clean file:**
+
+1. Mixture: fine.
+2. Benchmark vocals: quieter than the mixture. The voice and the instruments
+   both start to sound a little muffled, and the instruments are still audible.
+3. Small-network vocals: much more muffled, as if the singer were in another
+   room, and the instruments are almost inaudible.
+4. HQ 3 vocals: no instruments audible, and almost as loud as the benchmark
+   part. Since the instruments are gone, the voice stands out.
+
+**Phone file:** every part sounds worse than in the clean file, and
+instruments can be heard in all of them.
+
+- Instruments, from loudest to quietest: mixture, benchmark, HQ 3, small
+  network. The small network leaves the fewest instruments here, but it sounds
+  the worst.
+- Overall listening quality follows the same order, best first: mixture,
+  benchmark, HQ 3, small network.
+
+**Overall preference, both files:** mixture, then benchmark vocals, then HQ 3
+vocals, then small-network vocals.
+
+#### Why the ear and the SDR disagree
+
+By SDR, HQ 3 beats the small network, which beats the benchmark. By ear, the
+benchmark comes first and the small network last.
+
+The global SDR puts two kinds of error in one number: **interference**
+(instruments left in) and **artifacts** (a damaged voice). The benchmark leaves
+instruments in but keeps the voice much clearer. The small network's mask
+removes more of them but muffles the voice, which the ear tolerates badly. This
+is why the subject asks for audio excerpts in addition to a score.
+
+A possible extension is museval, whose SIR (interference) and SAR (artifacts)
+would separate the two. It was not run here.
+
+## Fine-tuned model in the GUI (T3-12)
+
+The model chosen in T3-11, run C
+(`HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx`, UVR
+hash `0df5b48dc3f0281d0f026fd53d63918d`), runs in UVR like any other MDX-Net
+model. It is already exported to ONNX (T3-10's `finetune`) and passes the
+onnxruntime 1.13.1 check.
+
+### Compensate
+
+UVR multiplies the model's output by `compensate` (1.022 for HQ 3).
+Fine-tuning may change the output's scale, so the factor is measured again,
+on the 14 validation clips:
+
+```bash
+uv run python -m task3_uvr.measure_compensate --dataset musdb7_phone
+uv run python -m task3_uvr.measure_compensate --dataset musdb7
+uv run python -m task3_uvr.measure_compensate --dataset musdb7 --model <UVR>/models/MDX_Net_Models/UVR-MDX-NET-Inst_HQ_3.onnx
+```
+
+The model runs as in UVR with compensate 1. Both stems' SDR then has a
+closed form in the factor, so a fine grid costs nothing. The factor measured
+is the one with the **highest mean SDR over the clips**. Two others are
+reported: the median of each clip's best factor, and the pooled
+least-squares factor, which the loudest clips dominate.
+
+Median accompaniment SDR in dB at each factor; in brackets, the median over
+clips of each clip's change from 1.022, and the clips that improve.
+
+| Model, audio | 1.022 | Best mean SDR | Median of the clips' best | Pooled least squares |
+| --- | --- | --- | --- | --- |
+| C, phone | 9.33 | 0.991: 9.30 (+0.004, 7/14) | 1.002: 9.32 (+0.011, 8/14) | 0.945: 9.14 (−0.112, 5/14) |
+| C, clean | 14.20 | 1.015: 14.21 (+0.004, 9/14) | 1.017: 14.21 (+0.004, 9/14) | 1.007: 14.21 (−0.007, 5/14) |
+| HQ 3, clean | 14.26 | 1.016: 14.27 (+0.000, 7/14) | 1.019: 14.26 (+0.001, 10/14) | 1.000: 14.25 (−0.034, 4/14) |
+
+On HQ 3 the method finds 1.016-1.019, close to UVR's 1.022, which supports
+it. For C, every factor tried changes the SDR by at most 0.03 dB, and 1.022
+keeps the best phone median. **Compensate stays at 1.022**, so C's settings
+are exactly HQ 3's, the value it was trained with (the loss uses
+compensate × output). The numbers are in
+`results/task3_finetune_compensate.json`.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_finetuned --uvr-dir <UVR>
+```
+
+It copies the ONNX file from `task3_uvr/artifacts/finetune/` and its settings
+(`model_data/<hash>.json`) with the same rules as `install_small_nn` (shared
+code: `task3_uvr/uvr_install.py`). No file is ever replaced, the settings must
+be HQ 3's, and a model with HQ 3's own hash is refused. In our UVR folder, it
+added exactly these two files; the other 23, HQ 3 and `model_data.json`
+included, are byte for byte the same.
+
+### Process a clip
+
+As for the small network (T3-09): MDX-Net, Segment Size 256, Overlap Default,
+GPU Conversion off, WAV PCM_16, Model Test Mode on. The input is
+`musdb7_phone/test/Al James - Schoolboy Facination/mixture.wav`, processed
+once with `HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000` and
+once with UVR-MDX-NET Inst HQ 3, into one output folder outside the
+repository.
+
+### Comparison with the pipeline and HQ 3
+
+```bash
+uv run python -m task3_uvr.finetune_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The fine-tuned model works the same inside UVR.** For both models, the
+GUI's 16-bit output differs from our pipeline's by at most 1 LSB, on at most
+591 of the 600,064 samples of a stem (SDR against the GUI ≥ 90 dB). The GUI
+gives the same SDR as the pipeline to 0.01 dB.
+
+SDR in dB against the clip's own phone stems, on this one test clip (for
+illustration, not for choosing a model):
+
+| Audio | Model | Vocals | Accompaniment |
+| --- | --- | --- | --- |
+| Phone | HQ 3 | 9.39 | 7.42 |
+| Phone | Fine-tuned (C) | **9.54** | **7.57** |
+
+The fine-tuned model gains 0.15 dB on both stems, in line with its
+validation gain. The HQ 3 row matches T3-09's. The numbers are in
+`results/task3_finetune_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_finetune/Al James - Schoolboy Facination - phone -
+compare.wav` (not versioned) has, with 0.5 s of silence between the parts:
+
+1. the phone mixture;
+2. HQ 3 vocals;
+3. fine-tuned (C) vocals.
+
+- All three parts sound somewhat muffled. The mixture (part 1) is less
+  muffled than parts 2 and 3.
+- HQ 3 vocals (part 2) and C vocals (part 3): no instruments can be heard in
+  the background, except very slightly for a very short moment at the end of
+  part 2.
+- Apart from that, parts 2 and 3 sound almost identical.
+
+On this clip, C is 0.15 dB above HQ 3 by SDR, and the two sound almost the
+same.
+
+## Final results on the test set (T3-13)
+
+The models chosen on validation, on the 50 test clips of clean (musdb7),
+phone (musdb7_phone) and narrowband (musdb7_narrowband) audio.
+
+**The test set was used once, after the choices.** Each (model, dataset) pair
+was measured on the test set once, and every choice was made on validation,
+never on test: no remix for the small network (T3-08), the narrowband small
+network (below), and run C with its compensate (T3-11, T3-12). One test clip,
+"Al James - Schoolboy Facination", also served to check the GUI (T3-04, T3-09,
+T3-12), never to choose.
+
+### Where each test number comes from
+
+| Measured in | Pairs |
+| --- | --- |
+| T3-04 (2026-11-13) | mixture, benchmark and HQ 3 on clean audio |
+| T3-07 (2026-11-27, PR #26) | mixture, benchmark and HQ 3 on phone and narrowband audio |
+| T3-08 (2026-11-27) | the no-remix small networks on clean and phone audio |
+| T3-13 (2026-12-07) | C on the three datasets, the small network on narrowband audio |
+
+The T3-07 rows (600 per-clip rows) were copied unchanged from PR #26's
+`results/task3_sdr_clips.csv`, with an empty `variant`; they were not
+recomputed. `final_test measure` computes only the pairs that have no test rows
+and refuses a pair that has only some.
+
+### Narrowband small network (validation)
+
+No small network was trained on narrowband audio. The two no-remix networks
+ran on the 14 narrowband validation clips, with T3-08's rule (higher median
+accompaniment SDR, and the paired comparison must agree):
+
+| Small network | Median accompaniment SDR (dB) |
+| --- | --- |
+| SmallMaskNet_musdb7_noremix (clean-trained) | 1.12 |
+| **SmallMaskNet_musdb7_phone_noremix** (phone-trained) | **2.81** |
+
+The phone-trained network is better by +2.02 dB (paired median; mean +1.79),
+on 12 of the 14 clips. Only it ran on narrowband test.
+
+### Results
+
+Median global SDR in dB on the 50 test clips, against each dataset's own
+stems. The small network is the no-remix one trained on clean audio for
+clean data, and the phone-trained one for phone and narrowband data.
+
+| Audio | Model | Vocals | Accompaniment | Measured in |
+| --- | --- | --- | --- | --- |
+| clean | mixture (reference) | −4.49 | 4.49 | T3-04 |
+| clean | benchmark | −4.10 | 0.30 | T3-04 |
+| clean | small network (musdb7_noremix) | 4.06 | 8.94 | T3-08 |
+| clean | HQ 3 | 10.15 | 14.66 | T3-04 |
+| clean | fine-tuned HQ 3 (C) | 10.03 | 14.59 | T3-13 |
+| phone | mixture (reference) | 0.35 | −0.35 | T3-07 |
+| phone | benchmark | 0.60 | 0.04 | T3-07 |
+| phone | small network (musdb7_phone_noremix) | 4.74 | 4.26 | T3-08 |
+| phone | HQ 3 | 9.08 | 8.25 | T3-07 |
+| phone | fine-tuned HQ 3 (C) | 9.58 | 8.96 | T3-13 |
+| narrowband | mixture (reference) | 1.52 | −1.52 | T3-07 |
+| narrowband | benchmark | 0.95 | −0.57 | T3-07 |
+| narrowband | small network (musdb7_phone_noremix) | 4.53 | 2.98 | T3-13 |
+| narrowband | HQ 3 | 6.65 | 5.52 | T3-07 |
+| narrowband | fine-tuned HQ 3 (C) | 7.74 | 6.36 | T3-13 |
+
+![Median accompaniment SDR of each model on the test set, by audio](../results/task3_final_test.png)
+
+### C against HQ 3, clip by clip
+
+Median over the 50 test clips of each clip's change in SDR, C minus HQ 3, in
+dB (mean in brackets). The vocals and the accompaniment give the same
+differences: both stems share the same error signal.
+
+| Audio | Paired C − HQ 3, median (mean) | Clips improved |
+| --- | --- | --- |
+| clean | −0.04 (−0.02) | 20/50 |
+| phone | +0.22 (+0.62) | 42/50 |
+| narrowband | +0.36 (+0.79) | 45/50 |
+
+The numbers are in `results/task3_final_test.json` (models with their hashes,
+sources, medians and means, the paired comparison, package versions).
+
+### How to reproduce
+
+```bash
+uv run python -m task3_uvr.final_test choose-narrowband   # validation only
+uv run python -m task3_uvr.final_test measure             # test: missing pairs only
+uv run python -m task3_uvr.final_test report              # JSON and figure, no model run
+uv run python -m task3_uvr.final_test excerpts            # listening files
+```
+
+`measure` and `excerpts` run onnxruntime with 2 threads (`--threads`). On our
+laptop, under `systemd-run --user --scope -p MemoryMax=9G`, C took about 13 s
+per clip and 11 min per dataset, with a 3 GB memory peak. Run again, `measure`
+skips every pair already measured.
+
+### Excerpts
+
+`task3_uvr/artifacts/excerpts/final_test/` (not versioned) has one file per
+clip and audio: the mixture, then HQ 3 vocals, C vocals and small-network
+vocals, with 0.5 s of silence between the parts. Each part is the whole
+6.8 s clip. The clips are the first three test clips in sorted order, chosen
+without looking at their SDR:
+
+| Clip | Files |
+| --- | --- |
+| AM Contra - Heart Peripheral | `… - clean - compare.wav`, `… - phone - compare.wav`, `… - narrowband - compare.wav` |
+| Al James - Schoolboy Facination | same three |
+| Angels In Amplifiers - I'm Alright | same three |
+
+The small network is the same one as in the table for each audio. HQ 3 ran
+again on these clips to make the audio only; no SDR was computed from it.
+
+### What one hears
+
+Parts: 1 mixture, 2 HQ 3 vocals, 3 C vocals, 4 small-network vocals.
+
+**Al James - Schoolboy Facination**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 no instruments,
+  slightly quieter than part 2. 4 very quiet, but all the elements can be
+  heard.
+- Phone: 1 good. 2 slightly quieter, no instruments. 3 similar to part 2.
+  4 quieter than the others, instruments audible in the background.
+- Narrowband: 1 slightly better than part 4 of the clean file. 2 no
+  instruments, slightly quieter, and it cuts out at the word
+  "classification". 3 no instruments, slightly quieter than part 2, and it
+  cuts out at "classification". 4 very quiet, percussion barely audible.
+
+**AM Contra - Heart Peripheral**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Angels In Amplifiers - I'm Alright**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Overall**
+
+- My listening preference is clean, then phone, then narrowband.
+- In general, parts 2 and 3 seem quieter than part 1. They probably are
+  slightly quieter, because the instruments are gone, so the song feels less
+  powerful.
+- HQ 3 (part 2) and C (part 3) sound similar on every file.
+
+### Conclusion
+
+- **Degradation hurts HQ 3.** Its median accompaniment SDR on test falls from
+  14.66 dB (clean) to 8.25 dB (phone) and 5.52 dB (narrowband).
+- **The small network trained from scratch** (37,746 parameters) beats the
+  mixture reference and the benchmark on every audio type, on both stems, but
+  stays 2.5 to 5.7 dB of accompaniment below HQ 3 (8.94 vs 14.66 clean, 4.26
+  vs 8.25 phone, 2.98 vs 5.52 narrowband). By ear it muffles the voice (T3-09)
+  and sounds very quiet (T3-13); see "Why the ear and the SDR disagree".
+- **Fine-tuning HQ 3 on phone audio (run C)** is level with HQ 3 on clean
+  audio (paired median −0.04 dB, 20/50 clips improved) and better on phone
+  (+0.22 dB, 42/50) and narrowband audio (+0.36 dB, 45/50), although it never
+  saw narrowband audio in training. The gains are small: under 1 dB between
+  medians (+0.71 phone, +0.84 narrowband). By ear, HQ 3 and C sound similar
+  on every excerpt.
+- **Limits:** one source model (HQ 3); fine-tuning on phone audio only, so
+  the degradation variant was not compared for fine-tuning (T3-11); full
+  MUSDB18 or another source model not tried; only 14 validation clips; the
+  global SDR mixes interference and artifacts (SIR and SAR not measured); one
+  listener, on 6.8 s clips.

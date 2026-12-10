@@ -1,0 +1,606 @@
+{
+  "HQ3_ft_musdb7_phone_lr1e-06_s2000": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-06_s2000",
+    "config": {
+      "model_hash": "55657dd70583b0fedfba5f67df11d711",
+      "dataset": "musdb7_phone",
+      "remix": false,
+      "batch_size": 2,
+      "lr": 1e-06,
+      "warmup_steps": 100,
+      "clip_grad_norm": 1.0,
+      "freeze": "none",
+      "seed": 0,
+      "max_train_clips": null,
+      "loss": "L1 on the waveform: compensate x iSTFT(output) vs accompaniment",
+      "optimizer": "adam",
+      "batchnorm": "eval (HQ 3's running statistics)",
+      "validation_seed": 1234,
+      "val_chunks_per_clip": 2
+    },
+    "steps": 2000,
+    "device": "cuda",
+    "train_seconds": 3814.6213697810254,
+    "seconds_per_step": 1.9073106848905126,
+    "cuda_peak_gb": 10.83208179473877,
+    "initial_val_loss": 0.0153832603245973,
+    "final_train_loss": 0.0132537005655467,
+    "final_val_loss": 0.0144601101055741,
+    "final_clean_val_loss": 0.0204218942672014,
+    "weights": {
+      "n_parameter_tensors": 166,
+      "n_trainable_tensors": 166,
+      "n_trainable_values": 16675876,
+      "n_frozen_layers": 0,
+      "n_tensors_changed": 166,
+      "frozen_tensors_changed": [],
+      "max_abs_change": 0.001147940754890442,
+      "max_relative_norm_change": 0.012438365258276463
+    },
+    "export": {
+      "file": "HQ3_ft_musdb7_phone_lr1e-06_s2000.onnx",
+      "settings_file": "/content/drive/MyDrive/ml_tek5_checkpoints/task3/finetune/model_data/af21a0973c7ae2a196df5ceef2c74b46.json",
+      "n_initializers_changed": 166,
+      "size_bytes": 66774704,
+      "uvr_hash": "af21a0973c7ae2a196df5ceef2c74b46",
+      "ir_version": 8,
+      "opset": 17,
+      "fits_onnxruntime_1_13": true,
+      "operators": {
+        "Relu": 66,
+        "Conv": 40,
+        "BatchNormalization": 27,
+        "MatMul": 22,
+        "Add": 11,
+        "ConvTranspose": 5,
+        "Mul": 5,
+        "Transpose": 2
+      },
+      "n_values": 16684228,
+      "parity_pytorch_vs_export": {
+        "max_abs_diff": 9.72747802734375e-05,
+        "max_abs_reference": 111.28559112548828,
+        "relative_diff": 8.741004049998543e-07,
+        "threshold": 0.0001,
+        "identical": true
+      },
+      "export_vs_original_hq3": {
+        "max_abs_diff": 21.980873107910156,
+        "max_abs_reference": 112.62277221679688,
+        "relative_diff": 0.1951725452610717,
+        "threshold": 0.0001,
+        "identical": false
+      },
+      "onnxruntime_1_13": {
+        "ran": true,
+        "onnxruntime": "1.13.1",
+        "passed": true,
+        "output": "python 3.10.22 {'onnxruntime': '1.13.1', 'numpy': '1.26.4'}\nmodel HQ3_ft_musdb7_phone_lr1e-06_s2000.onnx hash af21a0973c7ae2a196df5ceef2c74b46\ninput ['batch_size', 4, 3072, 256] output (1, 4, 3072, 256)\nonnxruntime vs PyTorch: {'max_abs_diff': 8.761882781982422e-05, 'max_abs_reference': 111.28559112548828, 'relative_diff': 7.873330853858982e-07, 'threshold': 0.0001, 'identical': True}\nPASSED\n"
+      }
+    },
+    "figure": "results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06.png",
+    "code": "4792e73",
+    "sdr_backend": "onnx",
+    "median_sdr_db": {
+      "UVR-MDX-NET-Inst_HQ_3/musdb7_phone/validation": {
+        "vocals": 10.468329915307294,
+        "accompaniment": 8.8166557423176
+      },
+      "HQ3_ft_musdb7_phone_lr1e-06_s2000/musdb7_phone/validation": {
+        "vocals": 10.894183660153171,
+        "accompaniment": 9.26328847144448
+      },
+      "HQ3_ft_musdb7_phone_lr1e-06_s2000/musdb7/validation": {
+        "vocals": 10.461353647994251,
+        "accompaniment": 14.19871652238853
+      }
+    },
+    "before_after": {
+      "validation": [
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_s2000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.468329915307294,
+          "after_median_db": 10.894183660153171,
+          "median_difference_db": 0.09592044976520997,
+          "mean_difference_db": 0.7746197642305841,
+          "n_improved": 10,
+          "t3_07_before_db": 10.47
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_s2000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 8.8166557423176,
+          "after_median_db": 9.26328847144448,
+          "median_difference_db": 0.09593896407045888,
+          "mean_difference_db": 0.7746277236248656,
+          "n_improved": 10,
+          "t3_07_before_db": 8.82
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_s2000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.567465329370439,
+          "after_median_db": 10.461353647994251,
+          "median_difference_db": 0.01317563730881588,
+          "mean_difference_db": 0.17030291400155953,
+          "n_improved": 8,
+          "t3_07_before_db": 10.57
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_s2000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 14.260905098201437,
+          "after_median_db": 14.19871652238853,
+          "median_difference_db": 0.0131756369902023,
+          "mean_difference_db": 0.17030291342744505,
+          "n_improved": 8,
+          "t3_07_before_db": 14.26
+        }
+      ]
+    },
+    "passed": true
+  },
+  "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000",
+    "config": {
+      "model_hash": "55657dd70583b0fedfba5f67df11d711",
+      "dataset": "musdb7_phone",
+      "remix": false,
+      "batch_size": 2,
+      "lr": 1e-05,
+      "warmup_steps": 100,
+      "clip_grad_norm": 1.0,
+      "freeze": "none",
+      "seed": 0,
+      "max_train_clips": null,
+      "loss": "L1 on the waveform: compensate x iSTFT(output) vs accompaniment",
+      "optimizer": "adam",
+      "batchnorm": "eval (HQ 3's running statistics)",
+      "validation_seed": 1234,
+      "val_chunks_per_clip": 2
+    },
+    "steps": 1000,
+    "device": "cuda",
+    "train_seconds": 1683.6482287140093,
+    "seconds_per_step": 1.6836482287140093,
+    "cuda_peak_gb": 10.83208179473877,
+    "initial_val_loss": 0.0153832603245973,
+    "final_train_loss": 0.0119765754276886,
+    "final_val_loss": 0.0145556628704071,
+    "final_clean_val_loss": 0.0206713210791349,
+    "weights": {
+      "n_parameter_tensors": 166,
+      "n_trainable_tensors": 166,
+      "n_trainable_values": 16675876,
+      "n_frozen_layers": 0,
+      "n_tensors_changed": 166,
+      "frozen_tensors_changed": [],
+      "max_abs_change": 0.004697129130363464,
+      "max_relative_norm_change": 0.030271731317043304
+    },
+    "export": {
+      "file": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000.onnx",
+      "settings_file": "/content/drive/MyDrive/ml_tek5_checkpoints/task3/finetune/model_data/036ea1df4a22894f537e2815caec47d3.json",
+      "n_initializers_changed": 166,
+      "size_bytes": 66774704,
+      "uvr_hash": "036ea1df4a22894f537e2815caec47d3",
+      "ir_version": 8,
+      "opset": 17,
+      "fits_onnxruntime_1_13": true,
+      "operators": {
+        "Relu": 66,
+        "Conv": 40,
+        "BatchNormalization": 27,
+        "MatMul": 22,
+        "Add": 11,
+        "ConvTranspose": 5,
+        "Mul": 5,
+        "Transpose": 2
+      },
+      "n_values": 16684228,
+      "parity_pytorch_vs_export": {
+        "max_abs_diff": 0.000102996826171875,
+        "max_abs_reference": 114.13678741455078,
+        "relative_diff": 9.02398153171993e-07,
+        "threshold": 0.0001,
+        "identical": true
+      },
+      "export_vs_original_hq3": {
+        "max_abs_diff": 37.393672943115234,
+        "max_abs_reference": 112.62277221679688,
+        "relative_diff": 0.33202586126305844,
+        "threshold": 0.0001,
+        "identical": false
+      },
+      "onnxruntime_1_13": {
+        "ran": true,
+        "onnxruntime": "1.13.1",
+        "passed": true,
+        "output": "python 3.10.22 {'onnxruntime': '1.13.1', 'numpy': '1.26.4'}\nmodel HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000.onnx hash 036ea1df4a22894f537e2815caec47d3\ninput ['batch_size', 4, 3072, 256] output (1, 4, 3072, 256)\nonnxruntime vs PyTorch: {'max_abs_diff': 9.918212890625e-05, 'max_abs_reference': 114.13678741455078, 'relative_diff': 8.68975999350808e-07, 'threshold': 0.0001, 'identical': True}\nPASSED\n"
+      }
+    },
+    "figure": "results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix.png",
+    "code": "7100411",
+    "sdr_backend": "onnx",
+    "median_sdr_db": {
+      "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000/musdb7_phone/validation": {
+        "vocals": 10.651555612166124,
+        "accompaniment": 9.238686884652822
+      },
+      "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000/musdb7/validation": {
+        "vocals": 10.412278317874168,
+        "accompaniment": 14.075657383147805
+      }
+    },
+    "before_after": {
+      "validation": [
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.468329915307294,
+          "after_median_db": 10.651555612166124,
+          "median_difference_db": 0.06046890260940341,
+          "mean_difference_db": 0.7453901131053982,
+          "n_improved": 8,
+          "t3_07_before_db": 10.47
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 8.8166557423176,
+          "after_median_db": 9.238686884652822,
+          "median_difference_db": 0.06048559410717225,
+          "mean_difference_db": 0.7453989311439101,
+          "n_improved": 8,
+          "t3_07_before_db": 8.82
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.567465329370439,
+          "after_median_db": 10.412278317874168,
+          "median_difference_db": -0.17659873777702684,
+          "mean_difference_db": 0.18930240481928637,
+          "n_improved": 4,
+          "t3_07_before_db": 10.57
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 14.260905098201437,
+          "after_median_db": 14.075657383147805,
+          "median_difference_db": -0.17659873793679903,
+          "mean_difference_db": 0.189302404407057,
+          "n_improved": 4,
+          "t3_07_before_db": 14.26
+        }
+      ]
+    },
+    "passed": true
+  },
+  "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000",
+    "config": {
+      "model_hash": "55657dd70583b0fedfba5f67df11d711",
+      "dataset": "musdb7_phone",
+      "remix": false,
+      "batch_size": 2,
+      "lr": 1e-05,
+      "warmup_steps": 100,
+      "clip_grad_norm": 1.0,
+      "freeze": "encoder",
+      "seed": 0,
+      "max_train_clips": null,
+      "loss": "L1 on the waveform: compensate x iSTFT(output) vs accompaniment",
+      "optimizer": "adam",
+      "batchnorm": "eval (HQ 3's running statistics)",
+      "validation_seed": 1234,
+      "val_chunks_per_clip": 2
+    },
+    "steps": 1000,
+    "device": "cuda",
+    "train_seconds": 1107.2815745929847,
+    "seconds_per_step": 1.1072815745929847,
+    "cuda_peak_gb": 7.123326301574707,
+    "initial_val_loss": 0.0153832603245973,
+    "final_train_loss": 0.0122820167895406,
+    "final_val_loss": 0.0151281794533133,
+    "final_clean_val_loss": 0.0210015289485454,
+    "weights": {
+      "n_parameter_tensors": 166,
+      "n_trainable_tensors": 82,
+      "n_trainable_values": 7216612,
+      "n_frozen_layers": 48,
+      "n_tensors_changed": 82,
+      "frozen_tensors_changed": [],
+      "max_abs_change": 0.0041652824729681015,
+      "max_relative_norm_change": 0.04297490417957306
+    },
+    "export": {
+      "file": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000.onnx",
+      "settings_file": "/content/drive/MyDrive/ml_tek5_checkpoints/task3/finetune/model_data/ab874bac769b82dda44e4ef0bf907a2d.json",
+      "n_initializers_changed": 82,
+      "size_bytes": 66774704,
+      "uvr_hash": "ab874bac769b82dda44e4ef0bf907a2d",
+      "ir_version": 8,
+      "opset": 17,
+      "fits_onnxruntime_1_13": true,
+      "operators": {
+        "Relu": 66,
+        "Conv": 40,
+        "BatchNormalization": 27,
+        "MatMul": 22,
+        "Add": 11,
+        "ConvTranspose": 5,
+        "Mul": 5,
+        "Transpose": 2
+      },
+      "n_values": 16684228,
+      "parity_pytorch_vs_export": {
+        "max_abs_diff": 8.815526962280273e-05,
+        "max_abs_reference": 112.292236328125,
+        "relative_diff": 7.850522218224195e-07,
+        "threshold": 0.0001,
+        "identical": true
+      },
+      "export_vs_original_hq3": {
+        "max_abs_diff": 28.074321746826172,
+        "max_abs_reference": 112.62277221679688,
+        "relative_diff": 0.24927748797360086,
+        "threshold": 0.0001,
+        "identical": false
+      },
+      "onnxruntime_1_13": {
+        "ran": true,
+        "onnxruntime": "1.13.1",
+        "passed": true,
+        "output": "python 3.10.22 {'onnxruntime': '1.13.1', 'numpy': '1.26.4'}\nmodel HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000.onnx hash ab874bac769b82dda44e4ef0bf907a2d\ninput ['batch_size', 4, 3072, 256] output (1, 4, 3072, 256)\nonnxruntime vs PyTorch: {'max_abs_diff': 9.202957153320312e-05, 'max_abs_reference': 112.292236328125, 'relative_diff': 8.195541788328706e-07, 'threshold': 0.0001, 'identical': True}\nPASSED\n"
+      }
+    },
+    "figure": "results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix.png",
+    "code": "7100411",
+    "sdr_backend": "onnx",
+    "median_sdr_db": {
+      "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000/musdb7_phone/validation": {
+        "vocals": 10.436481082344521,
+        "accompaniment": 9.09170374343422
+      },
+      "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000/musdb7/validation": {
+        "vocals": 10.389384238968752,
+        "accompaniment": 14.05944744494385
+      }
+    },
+    "before_after": {
+      "validation": [
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.468329915307294,
+          "after_median_db": 10.436481082344521,
+          "median_difference_db": 0.12158459867481275,
+          "mean_difference_db": 0.551620946998905,
+          "n_improved": 9,
+          "t3_07_before_db": 10.47
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 8.8166557423176,
+          "after_median_db": 9.09170374343422,
+          "median_difference_db": 0.12158859095730978,
+          "mean_difference_db": 0.5516231799965201,
+          "n_improved": 9,
+          "t3_07_before_db": 8.82
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.567465329370439,
+          "after_median_db": 10.389384238968752,
+          "median_difference_db": -0.19282099007251574,
+          "mean_difference_db": -0.010891559702375415,
+          "n_improved": 4,
+          "t3_07_before_db": 10.57
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix_s1000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 14.260905098201437,
+          "after_median_db": 14.05944744494385,
+          "median_difference_db": -0.1928209900243667,
+          "mean_difference_db": -0.010891560025932214,
+          "n_improved": 4,
+          "t3_07_before_db": 14.26
+        }
+      ]
+    },
+    "passed": true
+  },
+  "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+    "config": {
+      "model_hash": "55657dd70583b0fedfba5f67df11d711",
+      "dataset": "musdb7_phone",
+      "remix": true,
+      "batch_size": 2,
+      "lr": 1e-06,
+      "warmup_steps": 100,
+      "clip_grad_norm": 1.0,
+      "freeze": "none",
+      "seed": 0,
+      "max_train_clips": null,
+      "loss": "L1 on the waveform: compensate x iSTFT(output) vs accompaniment",
+      "optimizer": "adam",
+      "batchnorm": "eval (HQ 3's running statistics)",
+      "validation_seed": 1234,
+      "val_chunks_per_clip": 2
+    },
+    "steps": 2000,
+    "device": "cuda",
+    "train_seconds": 3373.6394937629893,
+    "seconds_per_step": 1.6868197468814947,
+    "cuda_peak_gb": 10.83208179473877,
+    "initial_val_loss": 0.0153832603245973,
+    "final_train_loss": 0.0107196592958644,
+    "final_val_loss": 0.0143954558297991,
+    "final_clean_val_loss": 0.0201357696205377,
+    "weights": {
+      "n_parameter_tensors": 166,
+      "n_trainable_tensors": 166,
+      "n_trainable_values": 16675876,
+      "n_frozen_layers": 0,
+      "n_tensors_changed": 166,
+      "frozen_tensors_changed": [],
+      "max_abs_change": 0.0011886358261108398,
+      "max_relative_norm_change": 0.008399983868002892
+    },
+    "export": {
+      "file": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx",
+      "settings_file": "/content/drive/MyDrive/ml_tek5_checkpoints/task3/finetune/model_data/0df5b48dc3f0281d0f026fd53d63918d.json",
+      "n_initializers_changed": 166,
+      "size_bytes": 66774704,
+      "uvr_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+      "ir_version": 8,
+      "opset": 17,
+      "fits_onnxruntime_1_13": true,
+      "operators": {
+        "Relu": 66,
+        "Conv": 40,
+        "BatchNormalization": 27,
+        "MatMul": 22,
+        "Add": 11,
+        "ConvTranspose": 5,
+        "Mul": 5,
+        "Transpose": 2
+      },
+      "n_values": 16684228,
+      "parity_pytorch_vs_export": {
+        "max_abs_diff": 7.474422454833984e-05,
+        "max_abs_reference": 112.99227905273438,
+        "relative_diff": 6.614985127740996e-07,
+        "threshold": 0.0001,
+        "identical": true
+      },
+      "export_vs_original_hq3": {
+        "max_abs_diff": 10.902566909790039,
+        "max_abs_reference": 112.62277221679688,
+        "relative_diff": 0.09680606057896345,
+        "threshold": 0.0001,
+        "identical": false
+      },
+      "onnxruntime_1_13": {
+        "ran": true,
+        "onnxruntime": "1.13.1",
+        "passed": true,
+        "output": "python 3.10.22 {'onnxruntime': '1.13.1', 'numpy': '1.26.4'}\nmodel HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx hash 0df5b48dc3f0281d0f026fd53d63918d\ninput ['batch_size', 4, 3072, 256] output (1, 4, 3072, 256)\nonnxruntime vs PyTorch: {'max_abs_diff': 0.0001010894775390625, 'max_abs_reference': 112.99227905273438, 'relative_diff': 8.94658275649819e-07, 'threshold': 0.0001, 'identical': True}\nPASSED\n"
+      }
+    },
+    "figure": "results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix.png",
+    "code": "7100411",
+    "sdr_backend": "onnx",
+    "median_sdr_db": {
+      "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000/musdb7_phone/validation": {
+        "vocals": 10.880329714068537,
+        "accompaniment": 9.330555370007323
+      },
+      "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000/musdb7/validation": {
+        "vocals": 10.57952411345404,
+        "accompaniment": 14.200137559759343
+      }
+    },
+    "before_after": {
+      "validation": [
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.468329915307294,
+          "after_median_db": 10.880329714068537,
+          "median_difference_db": 0.13894147319628836,
+          "mean_difference_db": 0.8210565789773427,
+          "n_improved": 11,
+          "t3_07_before_db": 10.47
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "split": "validation",
+          "dataset": "musdb7_phone",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 8.8166557423176,
+          "after_median_db": 9.330555370007323,
+          "median_difference_db": 0.13894914076542086,
+          "mean_difference_db": 0.8210648199639731,
+          "n_improved": 11,
+          "t3_07_before_db": 8.82
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "vocals",
+          "n_clips": 14,
+          "before_median_db": 10.567465329370439,
+          "after_median_db": 10.57952411345404,
+          "median_difference_db": -0.019470851363642794,
+          "mean_difference_db": 0.41308768655939304,
+          "n_improved": 6,
+          "t3_07_before_db": 10.57
+        },
+        {
+          "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+          "split": "validation",
+          "dataset": "musdb7",
+          "stem": "accompaniment",
+          "n_clips": 14,
+          "before_median_db": 14.260905098201437,
+          "after_median_db": 14.200137559759343,
+          "median_difference_db": -0.019470853417894673,
+          "mean_difference_db": 0.4130876861393445,
+          "n_improved": 6,
+          "t3_07_before_db": 14.26
+        }
+      ]
+    },
+    "passed": true
+  }
+}

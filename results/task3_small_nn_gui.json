@@ -1,0 +1,189 @@
+{
+  "clip": "test/Al James - Schoolboy Facination",
+  "versions": {
+    "onnxruntime": "1.31.1",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "soundfile": "0.14.0"
+  },
+  "datasets": {
+    "musdb7": {
+      "Benchmark_CentreChannel": {
+        "model_hash": "f01b94fa57838f02fa167d9cfce6ebd5",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": -0.4616936059080609,
+              "gui": -0.46168924634735986
+            },
+            "gui_file": "1_mixture_Benchmark_CentreChannel_(Vocals).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.0517112463712692e-05,
+              "max_abs_diff_lsb": 0.9999847412109375,
+              "samples_differing": 599920,
+              "sdr_vs_gui_db": 75.40115665710898
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 0.0,
+              "max_abs_diff_lsb": 0.0,
+              "samples_differing": 0,
+              "sdr_vs_gui_db": 108.10443936939946
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 0.6545742097358545,
+              "gui": 0.6545712389638385
+            },
+            "gui_file": "1_mixture_Benchmark_CentreChannel_(Instrumental).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.0516646802425385e-05,
+              "max_abs_diff_lsb": 0.999969482421875,
+              "samples_differing": 599906,
+              "sdr_vs_gui_db": 68.89252818049086
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 0.0,
+              "max_abs_diff_lsb": 0.0,
+              "samples_differing": 0,
+              "sdr_vs_gui_db": 101.59485886640462
+            }
+          }
+        }
+      },
+      "SmallMaskNet_musdb7_noremix": {
+        "model_hash": "5c2d8fa09fa5929168b77a851f29e3dc",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": 3.4337352198075806,
+              "gui": 3.4337419063143098
+            },
+            "gui_file": "1_mixture_SmallMaskNet_musdb7_noremix_(Vocals).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.053247928619385e-05,
+              "max_abs_diff_lsb": 1.00048828125,
+              "samples_differing": 600022,
+              "sdr_vs_gui_db": 69.1493529579183
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 3.0517578125e-05,
+              "max_abs_diff_lsb": 1.0,
+              "samples_differing": 80,
+              "sdr_vs_gui_db": 99.43877405249162
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 4.550003034469618,
+              "gui": 4.5499916656030495
+            },
+            "gui_file": "1_mixture_SmallMaskNet_musdb7_noremix_(Instrumental).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.053992986679077e-05,
+              "max_abs_diff_lsb": 1.000732421875,
+              "samples_differing": 599932,
+              "sdr_vs_gui_db": 74.82736593953166
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 3.0517578125e-05,
+              "max_abs_diff_lsb": 1.0,
+              "samples_differing": 72,
+              "sdr_vs_gui_db": 105.2940003441083
+            }
+          }
+        }
+      },
+      "UVR-MDX-NET-Inst_HQ_3": {
+        "model_hash": "55657dd70583b0fedfba5f67df11d711",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": 10.447406396769797
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 11.563674212581631
+            }
+          }
+        }
+      }
+    },
+    "musdb7_phone": {
+      "Benchmark_CentreChannel": {
+        "model_hash": "f01b94fa57838f02fa167d9cfce6ebd5",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": 2.1296176120503
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 0.1572490060073671
+            }
+          }
+        }
+      },
+      "SmallMaskNet_musdb7_phone_noremix": {
+        "model_hash": "46c8b70fbfdb4a24d77d5ae65f511f51",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": 5.187720088069138,
+              "gui": 5.187715196422847
+            },
+            "gui_file": "1_mixture_SmallMaskNet_musdb7_phone_noremix_(Vocals).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.052130341529846e-05,
+              "max_abs_diff_lsb": 1.0001220703125,
+              "samples_differing": 600035,
+              "sdr_vs_gui_db": 66.95500676111106
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 3.0517578125e-05,
+              "max_abs_diff_lsb": 1.0,
+              "samples_differing": 33,
+              "sdr_vs_gui_db": 98.49790153001197
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 3.215347069250927,
+              "gui": 3.215339450291393
+            },
+            "gui_file": "1_mixture_SmallMaskNet_musdb7_phone_noremix_(Instrumental).wav",
+            "float_vs_gui": {
+              "max_abs_diff": 3.052130341529846e-05,
+              "max_abs_diff_lsb": 1.0001220703125,
+              "samples_differing": 599993,
+              "sdr_vs_gui_db": 67.72304676811606
+            },
+            "pcm16_vs_gui": {
+              "max_abs_diff": 3.0517578125e-05,
+              "max_abs_diff_lsb": 1.0,
+              "samples_differing": 34,
+              "sdr_vs_gui_db": 99.23018493846084
+            }
+          }
+        }
+      },
+      "UVR-MDX-NET-Inst_HQ_3": {
+        "model_hash": "55657dd70583b0fedfba5f67df11d711",
+        "stems": {
+          "vocals": {
+            "sdr_db": {
+              "pipeline": 9.389442783841188
+            }
+          },
+          "accompaniment": {
+            "sdr_db": {
+              "pipeline": 7.41706646599172
+            }
+          }
+        }
+      }
+    }
+  }
+}

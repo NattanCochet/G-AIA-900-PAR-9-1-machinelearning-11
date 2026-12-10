@@ -1,0 +1,108 @@
+{
+  "clip": "test/Al James - Schoolboy Facination",
+  "dataset": "musdb7_phone",
+  "versions": {
+    "onnxruntime": "1.31.1",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "soundfile": "0.14.0"
+  },
+  "models": {
+    "UVR-MDX-NET-Inst_HQ_3": {
+      "model_hash": "55657dd70583b0fedfba5f67df11d711",
+      "compensate": 1.022,
+      "stems": {
+        "vocals": {
+          "sdr_db": {
+            "pipeline": 9.389442783841188,
+            "gui": 9.389437314232904
+          },
+          "gui_file": "1_mixture_UVR-MDX-NET-Inst_HQ_3_(Vocals).wav",
+          "float_vs_gui": {
+            "max_abs_diff": 3.0606985092163086e-05,
+            "max_abs_diff_lsb": 1.0029296875,
+            "samples_differing": 600011,
+            "sdr_vs_gui_db": 68.60886164708786
+          },
+          "pcm16_vs_gui": {
+            "max_abs_diff": 3.0517578125e-05,
+            "max_abs_diff_lsb": 1.0,
+            "samples_differing": 565,
+            "sdr_vs_gui_db": 93.34706381438515
+          }
+        },
+        "accompaniment": {
+          "sdr_db": {
+            "pipeline": 7.41706646599172,
+            "gui": 7.417070254870568
+          },
+          "gui_file": "1_mixture_UVR-MDX-NET-Inst_HQ_3_(Instrumental).wav",
+          "float_vs_gui": {
+            "max_abs_diff": 3.062281757593155e-05,
+            "max_abs_diff_lsb": 1.003448486328125,
+            "samples_differing": 600045,
+            "sdr_vs_gui_db": 66.11842791992925
+          },
+          "pcm16_vs_gui": {
+            "max_abs_diff": 3.0517578125e-05,
+            "max_abs_diff_lsb": 1.0,
+            "samples_differing": 591,
+            "sdr_vs_gui_db": 90.6887020264905
+          }
+        }
+      }
+    },
+    "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000": {
+      "model_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+      "compensate": 1.022,
+      "stems": {
+        "vocals": {
+          "sdr_db": {
+            "pipeline": 9.541020904062913,
+            "gui": 9.541015955722788
+          },
+          "gui_file": "1_mixture_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000_(Vocals).wav",
+          "float_vs_gui": {
+            "max_abs_diff": 3.063678741455078e-05,
+            "max_abs_diff_lsb": 1.00390625,
+            "samples_differing": 600017,
+            "sdr_vs_gui_db": 68.5180008148195
+          },
+          "pcm16_vs_gui": {
+            "max_abs_diff": 3.0517578125e-05,
+            "max_abs_diff_lsb": 1.0,
+            "samples_differing": 549,
+            "sdr_vs_gui_db": 93.35524592031355
+          }
+        },
+        "accompaniment": {
+          "sdr_db": {
+            "pipeline": 7.568656324183091,
+            "gui": 7.5686371359131925
+          },
+          "gui_file": "1_mixture_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000_(Instrumental).wav",
+          "float_vs_gui": {
+            "max_abs_diff": 3.0603259801864624e-05,
+            "max_abs_diff_lsb": 1.0028076171875,
+            "samples_differing": 600029,
+            "sdr_vs_gui_db": 66.37570338415313
+          },
+          "pcm16_vs_gui": {
+            "max_abs_diff": 3.0517578125e-05,
+            "max_abs_diff_lsb": 1.0,
+            "samples_differing": 528,
+            "sdr_vs_gui_db": 91.36110942008521
+          }
+        }
+      }
+    }
+  },
+  "listen_file": {
+    "name": "Al James - Schoolboy Facination - phone - compare.wav",
+    "order": [
+      "mixture",
+      "UVR-MDX-NET-Inst_HQ_3 vocals",
+      "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000 vocals"
+    ]
+  }
+}

@@ -13,14 +13,14 @@ no-remix small network (T3-08), HQ 3, and the fine-tuned HQ 3 (run C, T3-11).
   clean-trained and phone-trained no-remix networks run on the 14 narrowband
   validation clips; as in T3-08, the higher median accompaniment SDR wins,
   and the paired comparison must agree. The choice goes to
-  results/task3_final_test.json.
+  results/task3/task3_final_test.json.
 - measure: runs only the (model, dataset) pairs that have no test rows yet: C
   on the three datasets and the chosen small network on narrowband. A pair
   with all its test rows is skipped, never recomputed; a pair with only some
   stops the command. Each finished pair is appended at once to
-  results/task3_sdr_clips.csv (and its medians to results/task3_uvr.csv).
+  results/task3/task3_sdr_clips.csv (and its medians to results/task3/task3_uvr.csv).
 - report: reads the test rows, writes the summary to
-  results/task3_final_test.json and the figure results/task3_final_test.png.
+  results/task3/task3_final_test.json and the figure results/task3/task3_final_test.png.
 - excerpts: for the first 3 test clips in sorted order (chosen without their
   SDR), one file per clip and dataset in
   task3_uvr/artifacts/excerpts/final_test/ (ignored by git): mixture, HQ 3
@@ -56,10 +56,10 @@ from task3_uvr.sdr import EPS, sdr
 from task3_uvr.small_nn_data import dataset_dir
 from task3_uvr.small_nn_gui import with_gaps
 
-CLIPS_CSV = Path("results") / "task3_sdr_clips.csv"
-SUMMARY_CSV = Path("results") / "task3_uvr.csv"
-RESULTS_PATH = Path("results") / "task3_final_test.json"
-FIGURE_PATH = Path("results") / "task3_final_test.png"
+CLIPS_CSV = Path("results/task3") / "task3_sdr_clips.csv"
+SUMMARY_CSV = Path("results/task3") / "task3_uvr.csv"
+RESULTS_PATH = Path("results/task3") / "task3_final_test.json"
+FIGURE_PATH = Path("results/task3") / "task3_final_test.png"
 EXCERPTS_DIR = Path("task3_uvr") / "artifacts" / "excerpts" / "final_test"
 SMALL_NN_DIR = Path("task3_uvr") / "artifacts" / "small_nn"
 COLUMNS = [

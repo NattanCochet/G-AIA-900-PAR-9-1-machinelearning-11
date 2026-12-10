@@ -1,5 +1,5 @@
 """Task 2 figure: time to reach the target as a function of one parameter, for
-the runs of one or several sweeps (the rows of results/task2_mnist.csv with a
+the runs of one or several sweeps (the rows of results/task2/task2_mnist.csv with a
 given tag), with the mean and the standard deviation over the seeds.
 
     uv run python -m task2_mnist.plot_sweep --tag bs_sweep_lr0.003
@@ -11,7 +11,7 @@ Three panels: the time to reach the target (what we optimise), and its two
 factors, the number of steps and the cost of one step. Several tags are drawn
 on the same axes, to compare two ways of running the same sweep. Averages only
 use the runs that reached the target; the printed tables say how many did.
-Writes results/task2_mnist_<tag>.png (tags joined by "_vs_").
+Writes results/task2/task2_mnist_<tag>.png (tags joined by "_vs_").
 """
 
 import argparse

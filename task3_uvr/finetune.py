@@ -40,9 +40,9 @@ At the end:
 - validation SDR on --dataset and on clean musdb7 (to check that it did not
   forget), and of the original HQ 3 on the same clips if the per-clip CSV
   lacks them; test SDR only with --report-test;
-- per-clip rows in results/task3_sdr_clips.csv, medians and means in
-  results/task3_uvr.csv, the before/after table (task3_uvr.finetune_report)
-  and a summary in results/task3_finetune.json.
+- per-clip rows in results/task3/task3_sdr_clips.csv, medians and means in
+  results/task3/task3_uvr.csv, the before/after table (task3_uvr.finetune_report)
+  and a summary in results/task3/task3_finetune.json.
 """
 
 import argparse
@@ -334,7 +334,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--data-dir", help="musdb7 folder (default: $ML_TEK5_MUSDB7_DIR)"
     )
-    parser.add_argument("--results-dir", type=Path, default=Path("results"))
+    parser.add_argument("--results-dir", type=Path, default=Path("results/task3"))
     parser.add_argument("--artifacts-dir", type=Path, default=ARTIFACTS_DIR)
     parser.add_argument(
         "--sdr", action=argparse.BooleanOptionalAction, default=True,

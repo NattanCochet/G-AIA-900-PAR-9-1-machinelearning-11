@@ -1,7 +1,7 @@
 """T3-08: training and validation loss curves of SmallMaskNet runs.
 
     uv run python -m task3_uvr.plot_small_nn <run>_log.csv [...] \
-        --output results/task3_small_nn_losses.png
+        --output results/task3/task3_small_nn_losses.png
 
 Each CSV is a log written by task3_uvr.train_small_nn (step, train_loss,
 val_loss, train_seconds). Training losses are solid lines, validation losses
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("logs", nargs="+", type=Path)
     parser.add_argument(
-        "--output", type=Path, default=Path("results") / "task3_small_nn_losses.png"
+        "--output", type=Path, default=Path("results/task3") / "task3_small_nn_losses.png"
     )
     args = parser.parse_args(argv)
     logs = {

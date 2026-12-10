@@ -80,7 +80,7 @@ Both runs use a seeded 90/10 train/validation split, save a resumable
 checkpoint after every epoch, and evaluate once on the held-out Food-101 test
 split. Resume an interrupted run by adding `--resume` to the same command.
 Accuracy, cumulative training time and parameter count are recorded in
-`results/task4_food101.csv`.
+`results/task4/task4_food101.csv`.
 
 ### Task 4: compression comparison
 

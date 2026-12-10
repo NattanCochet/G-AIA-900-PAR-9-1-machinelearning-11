@@ -16,7 +16,7 @@ checks:
 - no sample reaches 16-bit full scale (that would mean clipping).
 
 It also measures how much quieter each stem is than its clean version. A
-summary per variant goes to results/task3_degraded_data.json; the exit code is
+summary per variant goes to results/task3/task3_degraded_data.json; the exit code is
 1 if any clip has an anomaly. The audio is only read.
 """
 

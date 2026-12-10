@@ -14,7 +14,7 @@ environment:
            onnxruntime 1.13.1) and compares it with PyTorch,
         6. looks up the model's UVR settings from its hash.
     It writes the re-exported model and its input/output to --out-dir, and a
-    summary to results/task3_hq3_trainable.json. The original model is only
+    summary to results/task3/task3_hq3_trainable.json. The original model is only
     read; its MD5 is checked before and after.
 
     uv run python -m task3_uvr.hq3_trainable install --model <same path>

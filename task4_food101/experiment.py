@@ -683,7 +683,7 @@ def parser():
     evaluation.add_argument("--input", type=Path)
     evaluation.add_argument("--reference", action="store_true")
     evaluation.add_argument(
-        "--results", type=Path, default=Path("results/task4_comparison.csv")
+        "--results", type=Path, default=Path("results/task4/task4_comparison.csv")
     )
     evaluation.add_argument(
         "--threads", type=int, default=1, help="threads for the latency measurement"

@@ -15,7 +15,7 @@ HQ 3 through task3_uvr.mdx_inference, as installed in UVR, and:
   silence between them.
 
 One test clip, to check the GUI and to listen: not for choosing a model.
-The summary goes to results/task3_finetune_gui.json. The models come from
+The summary goes to results/task3/task3_finetune_gui.json. The models come from
 --uvr-dir or ML_TEK5_UVR_DIR, the musdb7 folder from --data-dir or
 ML_TEK5_MUSDB7_DIR.
 """
@@ -48,7 +48,7 @@ FINETUNED = DEFAULT_MODEL.stem
 FINETUNED_HASH = "0df5b48dc3f0281d0f026fd53d63918d"
 EXPECTED_HASHES = {HQ3: HQ3_HASH, FINETUNED: FINETUNED_HASH}
 LISTEN_DIR = Path("task3_uvr") / "artifacts" / "listen_finetune"
-RESULTS_PATH = Path("results") / "task3_finetune_gui.json"
+RESULTS_PATH = Path("results/task3") / "task3_finetune_gui.json"
 
 
 def main(argv: list[str] | None = None) -> int:

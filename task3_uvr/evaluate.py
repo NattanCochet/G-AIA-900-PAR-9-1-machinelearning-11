@@ -19,11 +19,11 @@ stems. The global SDR (task3_uvr.sdr) is computed per stem, named "vocals"
 and "accompaniment" whatever the model's primary stem.
 
 Outputs:
-- results/task3_sdr_clips.csv: one row per dataset, model, split, clip and
+- results/task3/task3_sdr_clips.csv: one row per dataset, model, split, clip and
   stem. Rows of a previous run with the same dataset, model, split and
   settings are replaced. A file written before the dataset column existed
   (T3-04, clean data only) gets dataset "musdb7" on its rows.
-- results/task3_uvr.csv: median and mean SDR per dataset, model, split and
+- results/task3/task3_uvr.csv: median and mean SDR per dataset, model, split and
   stem (common.log_result). The dataset is in the config column, so the
   common header is unchanged.
 
@@ -47,8 +47,8 @@ from task3_uvr.compare_gui import read_stereo, resolve_model, resolve_uvr_dir
 from task3_uvr.mdx_inference import load_settings, model_data_dir, onnx_model, separate
 from task3_uvr.sdr import EPS, sdr
 
-CLIPS_CSV = Path("results") / "task3_sdr_clips.csv"
-SUMMARY_CSV = Path("results") / "task3_uvr.csv"
+CLIPS_CSV = Path("results/task3") / "task3_sdr_clips.csv"
+SUMMARY_CSV = Path("results/task3") / "task3_uvr.csv"
 SPLITS_DIR = Path(__file__).parent / "splits"
 STEMS = ("vocals", "accompaniment")
 MIXTURE = "mixture"

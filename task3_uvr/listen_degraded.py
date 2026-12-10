@@ -15,7 +15,7 @@ drop is audible too. The default clips are from the test split:
 - Signe Jakobsen - What Have You Done To Me, the narrowest phone band
   (137-3006 Hz), the closest to narrowband.
 
-`figure` saves results/task3_degradation_spectrograms.png: spectrograms of one
+`figure` saves results/task3/task3_degradation_spectrograms.png: spectrograms of one
 mixture, clean vs phone vs narrowband. The musdb7 folder comes from
 --data-dir or ML_TEK5_MUSDB7_DIR.
 """
@@ -38,7 +38,7 @@ from task3_uvr.check_data import resolve_data_dir
 from task3_uvr.degradation import SR, variant_dir
 
 LISTEN_DIR = Path("task3_uvr") / "artifacts" / "listen"
-FIGURE_PATH = Path("results") / "task3_degradation_spectrograms.png"
+FIGURE_PATH = Path("results/task3") / "task3_degradation_spectrograms.png"
 VERSIONS = ("clean", "phone", "narrowband")
 DEFAULT_CLIPS = (
     "test/Al James - Schoolboy Facination",

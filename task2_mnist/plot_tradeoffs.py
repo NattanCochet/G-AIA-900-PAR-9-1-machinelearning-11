@@ -1,11 +1,11 @@
-"""Task 2 synthesis figures, built from results/task2_mnist.csv:
+"""Task 2 synthesis figures, built from results/task2/task2_mnist.csv:
 
-1. results/task2_mnist_bs_tradeoff.png, the batch size trade-off: each point is
+1. results/task2/task2_mnist_bs_tradeoff.png, the batch size trade-off: each point is
    a batch size, placed by the number of steps it needs to reach the target
    and by the cost of one step. Dotted lines join the points of equal training
    time (steps x cost of a step): a bigger batch needs fewer steps, but each
    step costs more, and the best batch size is the one on the lowest line.
-2. results/task2_mnist_methods_summary.png: learning time and inference time of
+2. results/task2/task2_mnist_methods_summary.png: learning time and inference time of
    the successive configurations, from the first measured one to the fastest,
    to show which method acts on which of the two times.
 

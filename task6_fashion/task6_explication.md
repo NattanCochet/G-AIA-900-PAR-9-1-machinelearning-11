@@ -141,7 +141,7 @@ Other protocol details:
 
 - **Label hygiene**: true labels reach only the scorers and plotters.
 - **Fair timing**: each logged `duration_seconds` includes the embedding step (`seconds_embed`), so a UMAP+K-Means pipeline and raw-pixel K-Means are comparable end-to-end.
-- **Logging**: `log()` writes one CSV row *per metric* (nmi, ari, silhouette) with task, seed, split, score, duration, and the full config dict (method + feature type + hyperparameters) to `results/task6_fashion.csv`.
+- **Logging**: `log()` writes one CSV row *per metric* (nmi, ari, silhouette) with task, seed, split, score, duration, and the full config dict (method + feature type + hyperparameters) to `results/task6/task6_fashion.csv`.
 
 ---
 

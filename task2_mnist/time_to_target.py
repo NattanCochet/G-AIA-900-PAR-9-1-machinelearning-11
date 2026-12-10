@@ -24,7 +24,7 @@ Run from the repository root (-m, so that `import common` resolves):
     uv run python -m task2_mnist.time_to_target --lr 0.003 --tag lr_sweep_gpu
     uv run python -m task2_mnist.time_to_target --data-on-device --profile
 
-Each run appends one row to results/task2_mnist.csv (disable with --no-log),
+Each run appends one row to results/task2/task2_mnist.csv (disable with --no-log),
 with its settings, its `tag` (to group or discard the runs of one experiment),
 the hardware, and the git commit of the code (`-dirty` if tracked files were
 modified). The first run downloads MNIST, which inflates `load_seconds`: run it

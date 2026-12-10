@@ -22,7 +22,7 @@ median of the per-clip best factors <y, s> / <y, y>.
 
 The current factor comes from the model's settings
 (<model folder>/model_data/<hash>.json). The summary goes to
-results/task3_finetune_compensate.json under the model's name and dataset.
+results/task3/task3_finetune_compensate.json under the model's name and dataset.
 Validation clips only: the test set is never used to choose the factor.
 """
 
@@ -42,7 +42,7 @@ from task3_uvr.mdx_inference import STEM_NAMES, load_settings, onnx_model, separ
 from task3_uvr.onnx_checks import machine_name, update_results
 from task3_uvr.sdr import EPS, sdr
 
-RESULTS_PATH = Path("results") / "task3_finetune_compensate.json"
+RESULTS_PATH = Path("results/task3") / "task3_finetune_compensate.json"
 DEFAULT_MODEL = (
     Path("task3_uvr")
     / "artifacts"

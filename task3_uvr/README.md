@@ -84,6 +84,13 @@ is_dnd_compatible = False
 Drag and drop is then disabled; choose files with the **Select Input** and
 **Select Output** buttons.
 
+### Double-clicking a file in the "Selected Inputs" window
+
+On Linux, UVR v5.6 tries to open the file's folder with macOS's `open`
+command. Where that command is missing (Fedora, for example), the double-click
+fails with `FileNotFoundError: 'open'`. This is harmless: processing is not
+affected.
+
 ## Verification
 
 Run on 2026-11-12, CPU only (Intel Core i7-1165G7, no CUDA), on the
@@ -1125,4 +1132,383 @@ UVR hash `0df5b48dc3f0281d0f026fd53d63918d`, with HQ 3's settings in
 `model_data/0df5b48dc3f0281d0f026fd53d63918d.json`. The ONNX file and its
 settings are on Drive in `ml_tek5_checkpoints/task3/finetune/`; T3-12 uses a
 local copy in `task3_uvr/artifacts/finetune/` (git-ignored). Its test SDR is
-measured once, in T3-12.
+measured once, in T3-13.
+
+## Small network in the GUI (T3-09)
+
+The two no-remix models of T3-08, the best on validation, run in UVR like any
+other MDX-Net model.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_small_nn --uvr-dir <UVR>
+```
+
+This copies each ONNX file to `<UVR>/models/MDX_Net_Models/` and its settings
+to `model_data/<hash>.json`, where UVR finds them from the model's hash. It
+never replaces a file: if a different file with the same name exists, it stops
+before copying anything. To install other models, give their ONNX paths.
+
+### Process a clip
+
+1. Start UVR. If it was open during the install, restart it.
+2. Choose the process method **MDX-Net** and the model.
+3. Set **Segment Size 256** and **Overlap Default**, with **GPU Conversion**
+   off, WAV output and **PCM_16**.
+4. Turn on **Settings > Additional Settings > Model Test Mode**. Every clip's
+   input is called `mixture.wav`, so the model name keeps the outputs apart.
+5. Select the input and the output folder, then **Start Processing**.
+
+### Comparison with the pipeline and the other models
+
+Run on the test clip "Al James - Schoolboy Facination", clean and phone:
+
+```bash
+uv run python -m task3_uvr.small_nn_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The small networks work the same inside UVR.** On the same input, the GUI's
+16-bit output differs from our pipeline's by at most 1 LSB, on at most 80 of
+the 600,064 samples of a stem. The benchmark's output is identical.
+
+SDR in dB against the dataset's own stems, on this one test clip (for
+illustration, not for choosing a model). The HQ 3 rows, and the benchmark on
+phone audio, come from our pipeline; the other rows were also made in the GUI
+and have the same SDR to 0.01 dB.
+
+| Audio | Model | Vocals | Accompaniment | Also made in the GUI |
+| --- | --- | --- | --- | --- |
+| Clean | Benchmark_CentreChannel | −0.46 | 0.65 | yes |
+| Clean | SmallMaskNet, no remix | 3.43 | 4.55 | yes |
+| Clean | HQ 3 | 10.45 | 11.56 | T3-04 |
+| Phone | Benchmark_CentreChannel | 2.13 | 0.16 | no |
+| Phone | SmallMaskNet (phone), no remix | 5.19 | 3.22 | yes |
+| Phone | HQ 3 | 9.39 | 7.42 | no |
+
+The numbers are in `results/task3_small_nn_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_small_nn/` (not versioned) has one "compare" file
+per clip, with 0.5 s of silence between the parts: the mixture, then the vocals
+of the benchmark, of the small network and of HQ 3.
+
+These are the subjective impressions of one listener, on one clip.
+
+**Clean file:**
+
+1. Mixture: fine.
+2. Benchmark vocals: quieter than the mixture. The voice and the instruments
+   both start to sound a little muffled, and the instruments are still audible.
+3. Small-network vocals: much more muffled, as if the singer were in another
+   room, and the instruments are almost inaudible.
+4. HQ 3 vocals: no instruments audible, and almost as loud as the benchmark
+   part. Since the instruments are gone, the voice stands out.
+
+**Phone file:** every part sounds worse than in the clean file, and
+instruments can be heard in all of them.
+
+- Instruments, from loudest to quietest: mixture, benchmark, HQ 3, small
+  network. The small network leaves the fewest instruments here, but it sounds
+  the worst.
+- Overall listening quality follows the same order, best first: mixture,
+  benchmark, HQ 3, small network.
+
+**Overall preference, both files:** mixture, then benchmark vocals, then HQ 3
+vocals, then small-network vocals.
+
+#### Why the ear and the SDR disagree
+
+By SDR, HQ 3 beats the small network, which beats the benchmark. By ear, the
+benchmark comes first and the small network last.
+
+The global SDR puts two kinds of error in one number: **interference**
+(instruments left in) and **artifacts** (a damaged voice). The benchmark leaves
+instruments in but keeps the voice much clearer. The small network's mask
+removes more of them but muffles the voice, which the ear tolerates badly. This
+is why the subject asks for audio excerpts in addition to a score.
+
+A possible extension is museval, whose SIR (interference) and SAR (artifacts)
+would separate the two. It was not run here.
+
+## Fine-tuned model in the GUI (T3-12)
+
+The model chosen in T3-11, run C
+(`HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000.onnx`, UVR
+hash `0df5b48dc3f0281d0f026fd53d63918d`), runs in UVR like any other MDX-Net
+model. It is already exported to ONNX (T3-10's `finetune`) and passes the
+onnxruntime 1.13.1 check.
+
+### Compensate
+
+UVR multiplies the model's output by `compensate` (1.022 for HQ 3).
+Fine-tuning may change the output's scale, so the factor is measured again,
+on the 14 validation clips:
+
+```bash
+uv run python -m task3_uvr.measure_compensate --dataset musdb7_phone
+uv run python -m task3_uvr.measure_compensate --dataset musdb7
+uv run python -m task3_uvr.measure_compensate --dataset musdb7 --model <UVR>/models/MDX_Net_Models/UVR-MDX-NET-Inst_HQ_3.onnx
+```
+
+The model runs as in UVR with compensate 1. Both stems' SDR then has a
+closed form in the factor, so a fine grid costs nothing. The factor measured
+is the one with the **highest mean SDR over the clips**. Two others are
+reported: the median of each clip's best factor, and the pooled
+least-squares factor, which the loudest clips dominate.
+
+Median accompaniment SDR in dB at each factor; in brackets, the median over
+clips of each clip's change from 1.022, and the clips that improve.
+
+| Model, audio | 1.022 | Best mean SDR | Median of the clips' best | Pooled least squares |
+| --- | --- | --- | --- | --- |
+| C, phone | 9.33 | 0.991: 9.30 (+0.004, 7/14) | 1.002: 9.32 (+0.011, 8/14) | 0.945: 9.14 (−0.112, 5/14) |
+| C, clean | 14.20 | 1.015: 14.21 (+0.004, 9/14) | 1.017: 14.21 (+0.004, 9/14) | 1.007: 14.21 (−0.007, 5/14) |
+| HQ 3, clean | 14.26 | 1.016: 14.27 (+0.000, 7/14) | 1.019: 14.26 (+0.001, 10/14) | 1.000: 14.25 (−0.034, 4/14) |
+
+On HQ 3 the method finds 1.016-1.019, close to UVR's 1.022, which supports
+it. For C, every factor tried changes the SDR by at most 0.03 dB, and 1.022
+keeps the best phone median. **Compensate stays at 1.022**, so C's settings
+are exactly HQ 3's, the value it was trained with (the loss uses
+compensate × output). The numbers are in
+`results/task3_finetune_compensate.json`.
+
+### Install
+
+```bash
+uv run python -m task3_uvr.install_finetuned --uvr-dir <UVR>
+```
+
+It copies the ONNX file from `task3_uvr/artifacts/finetune/` and its settings
+(`model_data/<hash>.json`) with the same rules as `install_small_nn` (shared
+code: `task3_uvr/uvr_install.py`). No file is ever replaced, the settings must
+be HQ 3's, and a model with HQ 3's own hash is refused. In our UVR folder, it
+added exactly these two files; the other 23, HQ 3 and `model_data.json`
+included, are byte for byte the same.
+
+### Process a clip
+
+As for the small network (T3-09): MDX-Net, Segment Size 256, Overlap Default,
+GPU Conversion off, WAV PCM_16, Model Test Mode on. The input is
+`musdb7_phone/test/Al James - Schoolboy Facination/mixture.wav`, processed
+once with `HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000` and
+once with UVR-MDX-NET Inst HQ 3, into one output folder outside the
+repository.
+
+### Comparison with the pipeline and HQ 3
+
+```bash
+uv run python -m task3_uvr.finetune_gui --gui-dir <folder with the GUI's WAVs>
+```
+
+**The fine-tuned model works the same inside UVR.** For both models, the
+GUI's 16-bit output differs from our pipeline's by at most 1 LSB, on at most
+591 of the 600,064 samples of a stem (SDR against the GUI ≥ 90 dB). The GUI
+gives the same SDR as the pipeline to 0.01 dB.
+
+SDR in dB against the clip's own phone stems, on this one test clip (for
+illustration, not for choosing a model):
+
+| Audio | Model | Vocals | Accompaniment |
+| --- | --- | --- | --- |
+| Phone | HQ 3 | 9.39 | 7.42 |
+| Phone | Fine-tuned (C) | **9.54** | **7.57** |
+
+The fine-tuned model gains 0.15 dB on both stems, in line with its
+validation gain. The HQ 3 row matches T3-09's. The numbers are in
+`results/task3_finetune_gui.json`.
+
+### What one hears
+
+`task3_uvr/artifacts/listen_finetune/Al James - Schoolboy Facination - phone -
+compare.wav` (not versioned) has, with 0.5 s of silence between the parts:
+
+1. the phone mixture;
+2. HQ 3 vocals;
+3. fine-tuned (C) vocals.
+
+- All three parts sound somewhat muffled. The mixture (part 1) is less
+  muffled than parts 2 and 3.
+- HQ 3 vocals (part 2) and C vocals (part 3): no instruments can be heard in
+  the background, except very slightly for a very short moment at the end of
+  part 2.
+- Apart from that, parts 2 and 3 sound almost identical.
+
+On this clip, C is 0.15 dB above HQ 3 by SDR, and the two sound almost the
+same.
+
+## Final results on the test set (T3-13)
+
+The models chosen on validation, on the 50 test clips of clean (musdb7),
+phone (musdb7_phone) and narrowband (musdb7_narrowband) audio.
+
+**The test set was used once, after the choices.** Each (model, dataset) pair
+was measured on the test set once, and every choice was made on validation,
+never on test: no remix for the small network (T3-08), the narrowband small
+network (below), and run C with its compensate (T3-11, T3-12). One test clip,
+"Al James - Schoolboy Facination", also served to check the GUI (T3-04, T3-09,
+T3-12), never to choose.
+
+### Where each test number comes from
+
+| Measured in | Pairs |
+| --- | --- |
+| T3-04 (2026-11-13) | mixture, benchmark and HQ 3 on clean audio |
+| T3-07 (2026-11-27, PR #26) | mixture, benchmark and HQ 3 on phone and narrowband audio |
+| T3-08 (2026-11-27) | the no-remix small networks on clean and phone audio |
+| T3-13 (2026-12-07) | C on the three datasets, the small network on narrowband audio |
+
+The T3-07 rows (600 per-clip rows) were copied unchanged from PR #26's
+`results/task3_sdr_clips.csv`, with an empty `variant`; they were not
+recomputed. `final_test measure` computes only the pairs that have no test rows
+and refuses a pair that has only some.
+
+### Narrowband small network (validation)
+
+No small network was trained on narrowband audio. The two no-remix networks
+ran on the 14 narrowband validation clips, with T3-08's rule (higher median
+accompaniment SDR, and the paired comparison must agree):
+
+| Small network | Median accompaniment SDR (dB) |
+| --- | --- |
+| SmallMaskNet_musdb7_noremix (clean-trained) | 1.12 |
+| **SmallMaskNet_musdb7_phone_noremix** (phone-trained) | **2.81** |
+
+The phone-trained network is better by +2.02 dB (paired median; mean +1.79),
+on 12 of the 14 clips. Only it ran on narrowband test.
+
+### Results
+
+Median global SDR in dB on the 50 test clips, against each dataset's own
+stems. The small network is the no-remix one trained on clean audio for
+clean data, and the phone-trained one for phone and narrowband data.
+
+| Audio | Model | Vocals | Accompaniment | Measured in |
+| --- | --- | --- | --- | --- |
+| clean | mixture (reference) | −4.49 | 4.49 | T3-04 |
+| clean | benchmark | −4.10 | 0.30 | T3-04 |
+| clean | small network (musdb7_noremix) | 4.06 | 8.94 | T3-08 |
+| clean | HQ 3 | 10.15 | 14.66 | T3-04 |
+| clean | fine-tuned HQ 3 (C) | 10.03 | 14.59 | T3-13 |
+| phone | mixture (reference) | 0.35 | −0.35 | T3-07 |
+| phone | benchmark | 0.60 | 0.04 | T3-07 |
+| phone | small network (musdb7_phone_noremix) | 4.74 | 4.26 | T3-08 |
+| phone | HQ 3 | 9.08 | 8.25 | T3-07 |
+| phone | fine-tuned HQ 3 (C) | 9.58 | 8.96 | T3-13 |
+| narrowband | mixture (reference) | 1.52 | −1.52 | T3-07 |
+| narrowband | benchmark | 0.95 | −0.57 | T3-07 |
+| narrowband | small network (musdb7_phone_noremix) | 4.53 | 2.98 | T3-13 |
+| narrowband | HQ 3 | 6.65 | 5.52 | T3-07 |
+| narrowband | fine-tuned HQ 3 (C) | 7.74 | 6.36 | T3-13 |
+
+![Median accompaniment SDR of each model on the test set, by audio](../results/task3_final_test.png)
+
+### C against HQ 3, clip by clip
+
+Median over the 50 test clips of each clip's change in SDR, C minus HQ 3, in
+dB (mean in brackets). The vocals and the accompaniment give the same
+differences: both stems share the same error signal.
+
+| Audio | Paired C − HQ 3, median (mean) | Clips improved |
+| --- | --- | --- |
+| clean | −0.04 (−0.02) | 20/50 |
+| phone | +0.22 (+0.62) | 42/50 |
+| narrowband | +0.36 (+0.79) | 45/50 |
+
+The numbers are in `results/task3_final_test.json` (models with their hashes,
+sources, medians and means, the paired comparison, package versions).
+
+### How to reproduce
+
+```bash
+uv run python -m task3_uvr.final_test choose-narrowband   # validation only
+uv run python -m task3_uvr.final_test measure             # test: missing pairs only
+uv run python -m task3_uvr.final_test report              # JSON and figure, no model run
+uv run python -m task3_uvr.final_test excerpts            # listening files
+```
+
+`measure` and `excerpts` run onnxruntime with 2 threads (`--threads`). On our
+laptop, under `systemd-run --user --scope -p MemoryMax=9G`, C took about 13 s
+per clip and 11 min per dataset, with a 3 GB memory peak. Run again, `measure`
+skips every pair already measured.
+
+### Excerpts
+
+`task3_uvr/artifacts/excerpts/final_test/` (not versioned) has one file per
+clip and audio: the mixture, then HQ 3 vocals, C vocals and small-network
+vocals, with 0.5 s of silence between the parts. Each part is the whole
+6.8 s clip. The clips are the first three test clips in sorted order, chosen
+without looking at their SDR:
+
+| Clip | Files |
+| --- | --- |
+| AM Contra - Heart Peripheral | `… - clean - compare.wav`, `… - phone - compare.wav`, `… - narrowband - compare.wav` |
+| Al James - Schoolboy Facination | same three |
+| Angels In Amplifiers - I'm Alright | same three |
+
+The small network is the same one as in the table for each audio. HQ 3 ran
+again on these clips to make the audio only; no SDR was computed from it.
+
+### What one hears
+
+Parts: 1 mixture, 2 HQ 3 vocals, 3 C vocals, 4 small-network vocals.
+
+**Al James - Schoolboy Facination**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 no instruments,
+  slightly quieter than part 2. 4 very quiet, but all the elements can be
+  heard.
+- Phone: 1 good. 2 slightly quieter, no instruments. 3 similar to part 2.
+  4 quieter than the others, instruments audible in the background.
+- Narrowband: 1 slightly better than part 4 of the clean file. 2 no
+  instruments, slightly quieter, and it cuts out at the word
+  "classification". 3 no instruments, slightly quieter than part 2, and it
+  cuts out at "classification". 4 very quiet, percussion barely audible.
+
+**AM Contra - Heart Peripheral**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Angels In Amplifiers - I'm Alright**
+
+- Clean: 1 perfect. 2 no instruments, slightly quieter. 3 similar to part 2.
+  4 very quiet, but all the elements can be heard.
+- Phone: 1 between the clean and narrowband files. 2 no instruments.
+  3 similar to part 2. 4 quiet, instruments barely audible.
+- Narrowband: 1 can be heard reasonably well. 2 no instruments, slightly
+  quieter. 3 similar to part 2. 4 very quiet, instruments barely audible.
+
+**Overall**
+
+- My listening preference is clean, then phone, then narrowband.
+- In general, parts 2 and 3 seem quieter than part 1. They probably are
+  slightly quieter, because the instruments are gone, so the song feels less
+  powerful.
+- HQ 3 (part 2) and C (part 3) sound similar on every file.
+
+### Conclusion
+
+- **Degradation hurts HQ 3.** Its median accompaniment SDR on test falls from
+  14.66 dB (clean) to 8.25 dB (phone) and 5.52 dB (narrowband).
+- **The small network trained from scratch** (37,746 parameters) beats the
+  mixture reference and the benchmark on every audio type, on both stems, but
+  stays 2.5 to 5.7 dB of accompaniment below HQ 3 (8.94 vs 14.66 clean, 4.26
+  vs 8.25 phone, 2.98 vs 5.52 narrowband). By ear it muffles the voice (T3-09)
+  and sounds very quiet (T3-13); see "Why the ear and the SDR disagree".
+- **Fine-tuning HQ 3 on phone audio (run C)** is level with HQ 3 on clean
+  audio (paired median −0.04 dB, 20/50 clips improved) and better on phone
+  (+0.22 dB, 42/50) and narrowband audio (+0.36 dB, 45/50), although it never
+  saw narrowband audio in training. The gains are small: under 1 dB between
+  medians (+0.71 phone, +0.84 narrowband). By ear, HQ 3 and C sound similar
+  on every excerpt.
+- **Limits:** one source model (HQ 3); fine-tuning on phone audio only, so
+  the degradation variant was not compared for fine-tuning (T3-11); full
+  MUSDB18 or another source model not tried; only 14 validation clips; the
+  global SDR mixes interference and artifacts (SIR and SAR not measured); one
+  listener, on 6.8 s clips.

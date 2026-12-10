@@ -116,7 +116,7 @@ uv run python -m task3_uvr.hq3_trainable install --model "$M"
 
 The re-exported model and its input/output go to `task3_uvr/artifacts/`
 (not versioned). Results and exact library versions are in
-`results/task3_hq3_trainable.json`.
+`results/task3/task3_hq3_trainable.json`.
 
 ### Results
 
@@ -189,7 +189,7 @@ have the same length. It reports the duration. It checks that
 `mixture - vocals - accompaniment` stays within WAV rounding: a max absolute
 residual of 1e-3 or less, and a residual energy of at most -60 dB relative to
 the mixture. The audio is only read. The summary goes to
-`results/task3_data_check.json`, and the exit code is 1 on any anomaly.
+`results/task3/task3_data_check.json`, and the exit code is 1 on any anomaly.
 
 Results on 2026-11-13:
 
@@ -265,9 +265,9 @@ uv run python -m task3_uvr.evaluate \
 - The mixture reference is always added, unless `--no-mixture` is given.
 - Validation uses `task3_uvr/splits/validation.json`; test uses every clip in
   `musdb7/test/`.
-- Per-clip rows go to `results/task3_sdr_clips.csv`: model, hash, split,
+- Per-clip rows go to `results/task3/task3_sdr_clips.csv`: model, hash, split,
   clip, stem, SDR, reference energy, separation time. Median and mean SDR per
-  model, split and stem go to `results/task3_uvr.csv`.
+  model, split and stem go to `results/task3/task3_uvr.csv`.
 
 **Use the validation split for model selection, early stopping and any
 other tuning. The test scores are for final reporting only.**
@@ -337,7 +337,7 @@ PCM output and no normalization:
 uv run python -m task3_uvr.compare_gui --gui-dir <folder with the GUI's WAVs>
 ```
 
-Results are in `results/task3_gui_compare.json`. The clip has 300,032 × 2 =
+Results are in `results/task3/task3_gui_compare.json`. The clip has 300,032 × 2 =
 600,064 samples per stem.
 
 | Stem | Max abs diff, float output | Samples differing after 16-bit conversion | SDR vs GUI (16-bit) | SDR vs ground truth, GUI / pipeline |
@@ -362,8 +362,8 @@ Its SDR against the ground truth is 10.508 dB instead of 10.447 dB.
 
 Run on 2026-11-13, CPU only (Intel Core i7-1165G7), onnxruntime 1.31.1,
 torch 2.15.0, Match Freq Cut off. Median global SDR in dB per clip; the
-means are in `results/task3_uvr.csv`, the per-clip values in
-`results/task3_sdr_clips.csv`.
+means are in `results/task3/task3_uvr.csv`, the per-clip values in
+`results/task3/task3_sdr_clips.csv`.
 
 | Model | Split | Clips | Vocals | Accompaniment | Separation time |
 | --- | --- | --- | --- | --- | --- |
@@ -437,7 +437,7 @@ uv run python -m task3_uvr.degradation make narrowband   # -> musdb7_narrowband/
 uv run python -m task3_uvr.degradation verify phone      # recompute vs musdb7_phone/
 uv run python -m task3_uvr.check_degraded phone narrowband
 uv run python -m task3_uvr.listen_degraded listen        # -> task3_uvr/artifacts/listen/
-uv run python -m task3_uvr.listen_degraded figure        # -> results/task3_degradation_spectrograms.png
+uv run python -m task3_uvr.listen_degraded figure        # -> results/task3/task3_degradation_spectrograms.png
 ```
 
 `--data-dir` replaces `ML_TEK5_MUSDB7_DIR`. A variant is written to
@@ -482,7 +482,7 @@ the four settings only.
 
 `verify phone` recomputes all 144 clips in memory and compares them with the
 course files, as the 16-bit integers `soundfile` writes. Results are in
-`results/task3_degraded_data.json`, run on 2026-11-20:
+`results/task3/task3_degraded_data.json`, run on 2026-11-20:
 
 - The settings in every `degradation.json` are identical.
 - The audio differs by at most **1 LSB**, on 71,691 of 259,227,648 samples
@@ -513,7 +513,7 @@ bass and the highs. **Going by these medians, the vocals are therefore 4–5 dB
 (phone) and 5–7 dB (narrowband) louder relative to the accompaniment than in
 the clean mixtures**, which changes the mixture reference of T3-07.
 
-![Mixture spectrograms: clean, phone and narrowband](../results/task3_degradation_spectrograms.png)
+![Mixture spectrograms: clean, phone and narrowband](../results/task3/task3_degradation_spectrograms.png)
 
 ### Validation split
 

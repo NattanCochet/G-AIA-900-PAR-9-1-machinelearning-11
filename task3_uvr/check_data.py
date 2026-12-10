@@ -12,7 +12,7 @@ For every clip it checks that the three files exist, are 44100 Hz stereo and
 have the same length, reports the duration, and checks that
 mixture = vocals + accompaniment up to WAV quantisation. It also lists the
 artists found in both the official training and test sets. The audio is only
-read. A summary goes to results/task3_data_check.json; the exit code is 1 if
+read. A summary goes to results/task3/task3_data_check.json; the exit code is 1 if
 any clip has an anomaly.
 """
 
@@ -29,7 +29,7 @@ import soundfile as sf
 from task3_uvr.onnx_checks import update_results
 
 ENV_VAR = "ML_TEK5_MUSDB7_DIR"
-RESULTS_PATH = Path("results") / "task3_data_check.json"
+RESULTS_PATH = Path("results/task3") / "task3_data_check.json"
 SPLITS = ("train", "test")
 STEMS = ("mixture", "vocals", "accompaniment")
 EXPECTED_COUNTS = {"train": 94, "test": 50}  # announced by 0_download_data.py

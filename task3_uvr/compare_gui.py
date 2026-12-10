@@ -12,7 +12,7 @@ For each stem it reports the max absolute difference and the SDR of the
 pipeline output (default settings) against the GUI output, both for the
 float output and after writing it as 16-bit PCM like the GUI. For the
 secondary stem it also measures the Match Freq Cut variant. The summary goes
-to results/task3_gui_compare.json.
+to results/task3/task3_gui_compare.json.
 """
 
 import argparse
@@ -35,7 +35,7 @@ from task3_uvr.mdx_inference import (
 from task3_uvr.onnx_checks import machine_name, package_versions, update_results
 from task3_uvr.sdr import sdr
 
-RESULTS_PATH = Path("results") / "task3_gui_compare.json"
+RESULTS_PATH = Path("results/task3") / "task3_gui_compare.json"
 UVR_ENV_VAR = "ML_TEK5_UVR_DIR"
 DEFAULT_CLIP = "test/Al James - Schoolboy Facination"
 DEFAULT_MODEL = "UVR-MDX-NET-Inst_HQ_3"

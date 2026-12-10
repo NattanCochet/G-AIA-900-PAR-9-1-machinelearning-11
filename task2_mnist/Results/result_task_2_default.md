@@ -176,7 +176,7 @@ Les mesures des sections 6 à 9 sont faites sur un PC fixe, plus puissant que la
 | PyTorch | 2.15.0+cu134 (CUDA 13.4, pilote NVIDIA 621.24) | 2.14.1+cu130 |
 
 - Le `pyproject.toml` du dépôt installe PyTorch sans GPU. Sur ce PC, une configuration `uv` locale, non versionnée, installe à la place la version CUDA 13.4 : les commandes ci-dessous y sont lancées avec `uv run --extra cu134 python …` au lieu de `uv run python …`.
-- Chaque run enregistre maintenant dans `results/task2_mnist.csv`, en plus des réglages et des temps : un `tag` (option `--tag`) pour regrouper les runs d'une même expérience, le commit git du code (`git_commit`, suffixé `-dirty` si le code a été modifié), le nom commercial du CPU et la version de CUDA.
+- Chaque run enregistre maintenant dans `results/task2/task2_mnist.csv`, en plus des réglages et des temps : un `tag` (option `--tag`) pour regrouper les runs d'une même expérience, le commit git du code (`git_commit`, suffixé `-dirty` si le code a été modifié), le nom commercial du CPU et la version de CUDA.
 
 ## 6. Balayage du learning rate
 
@@ -224,7 +224,7 @@ uv run python -m task2_mnist.plot_sweep --tag lr_sweep_gpu --param learning_rate
 
 ± : écart-type sur les 3 graines. Temps d'apprentissage : chargement + setup + entraînement, sans les évaluations de contrôle. Temps par pas : temps d'entraînement ÷ nombre de pas (calculé sur tous les runs, y compris ceux qui n'atteignent pas la cible).
 
-![Temps d'apprentissage, nombre de pas et coût d'un pas en fonction du learning rate](../../results/task2_mnist_lr_sweep_gpu.png)
+![Temps d'apprentissage, nombre de pas et coût d'un pas en fonction du learning rate](../../results/task2/task2_mnist_lr_sweep_gpu.png)
 
 ### Ce qu'on peut en conclure
 
@@ -279,7 +279,7 @@ Inférence (10 000 images par paquets de 2 048, même modèle) : 7,1 à 7,7 ms p
 
 ### Ce que montre la trace
 
-![Frise CPU et GPU de 3 pas d'entraînement, avec des batchs de 32, 512 et 1 024 images](../../results/task2_mnist_profile_timeline.png)
+![Frise CPU et GPU de 3 pas d'entraînement, avec des batchs de 32, 512 et 1 024 images](../../results/task2/task2_mnist_profile_timeline.png)
 
 La figure (`task2_mnist/plot_profile.py`) reprend 3 pas des traces. En bleu, les moments où le CPU exécute une opération PyTorch ; en orange, ceux où le GPU calcule. Les pourcentages du titre sont mesurés sous profiler, qui étire le côté CPU : ils sont plus bas que les vrais taux d'occupation du tableau.
 
@@ -337,7 +337,7 @@ uv run python -m task2_mnist.plot_sweep --tag bs_sweep_lr0.003
 
 ± : écart-type sur les 3 graines. Epochs vues : pas × batch size ÷ 60 000 images d'entraînement. L'inférence ne change pas (environ 7 ms pour les 10 000 images de test) : elle traite toujours les images par paquets de 2 048, quel que soit le batch size d'entraînement.
 
-![Temps d'apprentissage, nombre de pas et coût d'un pas en fonction du batch size](../../results/task2_mnist_bs_sweep_lr0.003.png)
+![Temps d'apprentissage, nombre de pas et coût d'un pas en fonction du batch size](../../results/task2/task2_mnist_bs_sweep_lr0.003.png)
 
 ### Ce qu'on peut en conclure
 
@@ -396,7 +396,7 @@ Les 15 runs atteignent 0,97.
 
 ± : écart-type sur les 3 graines de la règle en racine carrée (ceux du learning rate fixe sont en section 8). p : probabilité d'observer un écart au moins aussi grand par hasard ; en dessous de 0,05, on considère généralement l'écart comme réel.
 
-![Comparaison du learning rate fixe et de la règle en racine carrée en fonction du batch size](../../results/task2_mnist_bs_sweep_lr0.003_vs_bs_sweep_sqrt_lr.png)
+![Comparaison du learning rate fixe et de la règle en racine carrée en fonction du batch size](../../results/task2/task2_mnist_bs_sweep_lr0.003_vs_bs_sweep_sqrt_lr.png)
 
 ### Ce qu'on peut en conclure
 
@@ -416,7 +416,7 @@ uv run python -m task2_mnist.plot_tradeoffs
 
 ### Effet de chaque méthode sur l'apprentissage et sur l'inférence
 
-![Temps d'apprentissage et temps d'inférence de chaque configuration testée](../../results/task2_mnist_methods_summary.png)
+![Temps d'apprentissage et temps d'inférence de chaque configuration testée](../../results/task2/task2_mnist_methods_summary.png)
 
 | Méthode | Effet sur le temps d'apprentissage | Effet sur le temps d'inférence |
 |---|---|---|
@@ -431,7 +431,7 @@ uv run python -m task2_mnist.plot_tradeoffs
 
 ### Le compromis du batch size
 
-![Nombre de pas et coût d'un pas pour chaque batch size, avec des lignes de temps d'entraînement égal](../../results/task2_mnist_bs_tradeoff.png)
+![Nombre de pas et coût d'un pas pour chaque batch size, avec des lignes de temps d'entraînement égal](../../results/task2/task2_mnist_bs_tradeoff.png)
 
 Chaque point est un batch size, placé selon le nombre de pas pour atteindre 0,97 (horizontalement) et le coût d'un pas (verticalement), les deux en échelle logarithmique. Les pointillés relient les points de même temps d'entraînement (nombre de pas × coût d'un pas, sans le chargement) : plus un point est bas à gauche, plus l'entraînement est court.
 

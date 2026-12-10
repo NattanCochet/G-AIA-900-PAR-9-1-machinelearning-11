@@ -141,7 +141,7 @@ Other protocol details:
 
 - **Label hygiene**: true labels reach only the scorers and plotters.
 - **Fair timing**: each logged `duration_seconds` includes the embedding step (`seconds_embed`), so a UMAP+K-Means pipeline and raw-pixel K-Means are comparable end-to-end.
-- **Logging**: `log()` writes one CSV row *per metric* (nmi, ari, silhouette) with task, seed, split, score, duration, and the full config dict (method + feature type + hyperparameters) to `results/task6_fashion.csv`.
+- **Logging**: `log()` writes one CSV row *per metric* (nmi, ari, silhouette) with task, seed, split, score, duration, and the full config dict (method + feature type + hyperparameters) to `results/task6/task6_fashion.csv`.
 
 ---
 
@@ -157,7 +157,7 @@ Other protocol details:
 
 - `set_seed(SEED)` with `SEED = 0` and explicit `random_state=SEED` in K-Means, GMM, PCA, UMAP, and silhouette sampling make runs comparable. (Caveat: UMAP's `transform` step retains some stochasticity even with a fixed seed.)
 - `PhaseTimer` wraps the data-loading phase; per-run durations are attached to every logged result.
-- `set_style()` and `new_figure(...)` come from the shared `common` module, giving all figures consistent axes, labels (with `yunit="unitless"` for score axes), titles, and export to `results/`.
+- `set_style()` and `new_figure(...)` come from the shared `common` module, giving all figures consistent axes, labels (with `yunit="unitless"` for score axes), titles, and export to `results/task6/`.
 - Run with: `uv run python -m task6_fashion.cluster`.
 
 ---

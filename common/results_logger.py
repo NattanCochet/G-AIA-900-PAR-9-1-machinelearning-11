@@ -1,6 +1,6 @@
 """Append one experiment's result to a shared CSV log.
 
-Every task writes to its own CSV under ``results/`` with the same schema, so
+Every task writes to its own CSV under ``results/<task>/`` with the same schema, so
 figures and tables can be built directly from these files (project rule: a
 split and a timing are mandatory for every reported score).
 """

@@ -32,7 +32,7 @@ task3_uvr/            # copy of uvr_my_models + training/fine-tuning/eval script
 task4_food101/
 task5_covertype/
 task6_fashion/
-results/              # CSV results and final figures
+results/              # CSV results and final figures, one folder per task (task2/ ... task6/)
 slides/
 ```
 
@@ -80,7 +80,7 @@ Both runs use a seeded 90/10 train/validation split, save a resumable
 checkpoint after every epoch, and evaluate once on the held-out Food-101 test
 split. Resume an interrupted run by adding `--resume` to the same command.
 Accuracy, cumulative training time and parameter count are recorded in
-`results/task4_food101.csv`.
+`results/task4/task4_food101.csv`.
 
 ### Task 4: compression comparison
 

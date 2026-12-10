@@ -332,8 +332,8 @@ def report(path: Path, output: Path, reference: str, max_drop: float = MAX_DROP,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--results", type=Path, default=Path("results/task4_comparison.csv"))
-    parser.add_argument("--output", type=Path, default=Path("results"))
+    parser.add_argument("--results", type=Path, default=Path("results/task4/task4_comparison.csv"))
+    parser.add_argument("--output", type=Path, default=Path("results/task4"))
     parser.add_argument("--reference", default="swin")
     parser.add_argument("--max-drop", type=float, default=MAX_DROP,
                         help="allowed validation top-1 loss versus the best candidate (fraction, default 0.01)")

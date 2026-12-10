@@ -21,7 +21,7 @@ PARITY_RTOL = 1e-4
 MAX_OPSET = 17
 MAX_IR_VERSION = 8
 
-RESULTS_PATH = Path("results") / "task3_hq3_trainable.json"
+RESULTS_PATH = Path("results/task3") / "task3_hq3_trainable.json"
 
 
 def uvr_hash(path: Path) -> str:

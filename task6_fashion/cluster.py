@@ -40,8 +40,8 @@ from common import PhaseTimer, log_result, new_figure, set_seed, set_style
 SEED = 0
 K = 10
 DATA_DIR = "task6_fashion/data"
-RESULTS_CSV = "results/task6_fashion.csv"
-FIGURES_DIR = Path("results")
+RESULTS_CSV = "results/task6/task6_fashion.csv"
+FIGURES_DIR = Path("results/task6")
 CLASS_NAMES = [
     "T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
     "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot",

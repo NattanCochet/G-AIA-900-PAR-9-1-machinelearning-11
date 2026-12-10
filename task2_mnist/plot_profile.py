@@ -6,7 +6,7 @@ traces written by `time_to_target --profile`, to show how long the GPU waits.
 
 Reads task2_mnist/traces/trace_train_bs{N}_on_device_cuda.json (run
 `time_to_target --data-on-device --batch-size N --profile` first) and writes
-results/task2_mnist_profile_timeline.png.
+results/task2/task2_mnist_profile_timeline.png.
 
 The traces are recorded under the profiler, which slows the CPU side down: the
 gaps are wider than in a normal run. The figure shows the mechanism; the

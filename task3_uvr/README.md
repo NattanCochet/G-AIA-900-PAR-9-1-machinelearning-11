@@ -123,7 +123,7 @@ uv run python -m task3_uvr.hq3_trainable install --model "$M"
 
 The re-exported model and its input/output go to `task3_uvr/artifacts/`
 (not versioned). Results and exact library versions are in
-`results/task3_hq3_trainable.json`.
+`results/task3/task3_hq3_trainable.json`.
 
 ### Results
 
@@ -196,7 +196,7 @@ have the same length. It reports the duration. It checks that
 `mixture - vocals - accompaniment` stays within WAV rounding: a max absolute
 residual of 1e-3 or less, and a residual energy of at most -60 dB relative to
 the mixture. The audio is only read. The summary goes to
-`results/task3_data_check.json`, and the exit code is 1 on any anomaly.
+`results/task3/task3_data_check.json`, and the exit code is 1 on any anomaly.
 
 Results on 2026-11-13:
 
@@ -274,9 +274,9 @@ uv run python -m task3_uvr.evaluate \
   `musdb7/test/`.
 - `--dataset` picks `musdb7` (default) or a degraded copy next to it,
   `musdb7_phone` or `musdb7_narrowband` (T3-06, T3-07).
-- Per-clip rows go to `results/task3_sdr_clips.csv`: dataset, model, hash,
+- Per-clip rows go to `results/task3/task3_sdr_clips.csv`: dataset, model, hash,
   split, clip, stem, SDR, reference energy, separation time. Median and mean
-  SDR per dataset, model, split and stem go to `results/task3_uvr.csv`, with
+  SDR per dataset, model, split and stem go to `results/task3/task3_uvr.csv`, with
   the dataset in the `config` column (rows written before T3-07 have none and
   are on `musdb7`).
 
@@ -348,7 +348,7 @@ PCM output and no normalization:
 uv run python -m task3_uvr.compare_gui --gui-dir <folder with the GUI's WAVs>
 ```
 
-Results are in `results/task3_gui_compare.json`. The clip has 300,032 × 2 =
+Results are in `results/task3/task3_gui_compare.json`. The clip has 300,032 × 2 =
 600,064 samples per stem.
 
 | Stem | Max abs diff, float output | Samples differing after 16-bit conversion | SDR vs GUI (16-bit) | SDR vs ground truth, GUI / pipeline |
@@ -373,8 +373,8 @@ Its SDR against the ground truth is 10.508 dB instead of 10.447 dB.
 
 Run on 2026-11-13, CPU only (Intel Core i7-1165G7), onnxruntime 1.31.1,
 torch 2.15.0, Match Freq Cut off. Median global SDR in dB per clip; the
-means are in `results/task3_uvr.csv`, the per-clip values in
-`results/task3_sdr_clips.csv`.
+means are in `results/task3/task3_uvr.csv`, the per-clip values in
+`results/task3/task3_sdr_clips.csv`.
 
 | Model | Split | Clips | Vocals | Accompaniment | Separation time |
 | --- | --- | --- | --- | --- | --- |
@@ -448,7 +448,7 @@ uv run python -m task3_uvr.degradation make narrowband   # -> musdb7_narrowband/
 uv run python -m task3_uvr.degradation verify phone      # recompute vs musdb7_phone/
 uv run python -m task3_uvr.check_degraded phone narrowband
 uv run python -m task3_uvr.listen_degraded listen        # -> task3_uvr/artifacts/listen/
-uv run python -m task3_uvr.listen_degraded figure        # -> results/task3_degradation_spectrograms.png
+uv run python -m task3_uvr.listen_degraded figure        # -> results/task3/task3_degradation_spectrograms.png
 ```
 
 `--data-dir` replaces `ML_TEK5_MUSDB7_DIR`. A variant is written to
@@ -493,7 +493,7 @@ the four settings only.
 
 `verify phone` recomputes all 144 clips in memory and compares them with the
 course files, as the 16-bit integers `soundfile` writes. Results are in
-`results/task3_degraded_data.json`, run on 2026-11-20:
+`results/task3/task3_degraded_data.json`, run on 2026-11-20:
 
 - The settings in every `degradation.json` are identical.
 - The audio differs by at most **1 LSB**, on 71,691 of 259,227,648 samples
@@ -524,7 +524,7 @@ bass and the highs. **Going by these medians, the vocals are therefore 4–5 dB
 (phone) and 5–7 dB (narrowband) louder relative to the accompaniment than in
 the clean mixtures**, which changes the mixture reference of T3-07.
 
-![Mixture spectrograms: clean, phone and narrowband](../results/task3_degradation_spectrograms.png)
+![Mixture spectrograms: clean, phone and narrowband](../results/task3/task3_degradation_spectrograms.png)
 
 ### Validation split
 
@@ -549,7 +549,7 @@ for dataset in musdb7_phone musdb7_narrowband; do
         --models UVR-MDX-NET-Inst_HQ_3 Benchmark_CentreChannel \
         --splits validation test --dataset $dataset
 done
-uv run python -m task3_uvr.reference_scores   # -> results/task3_reference_scores.json, task3_reference_sdr.png
+uv run python -m task3_uvr.reference_scores   # -> results/task3/task3_reference_scores.json, task3_reference_sdr.png
 uv run python -m task3_uvr.make_excerpts      # -> task3_uvr/artifacts/excerpts/
 ```
 
@@ -557,7 +557,7 @@ Run on 2026-11-27, same machine and versions as T3-04 (CPU only, Intel Core
 i7-1165G7, onnxruntime 1.31.1, torch 2.15.0, Match Freq Cut off). Each
 dataset took about 11 min (phone 11 min 18 s, narrowband 10 min 25 s), with
 a peak memory of 3.0 GB. After the run, the 384 clean rows of
-`results/task3_sdr_clips.csv` are identical to T3-04's, and Al James (clean,
+`results/task3/task3_sdr_clips.csv` are identical to T3-04's, and Al James (clean,
 test) is still 10.447 dB on vocals and 11.564 dB on accompaniment.
 
 ### Median SDR
@@ -574,8 +574,8 @@ Validation has 14 clips, test 50.
 | Benchmark_CentreChannel | test | −4.10 | 0.60 | 0.95 | 0.30 | 0.04 | −0.57 |
 | UVR-MDX-NET Inst HQ 3 | test | **10.15** | **9.08** | **6.65** | **14.66** | **8.25** | **5.52** |
 
-The means and per-clip values are in `results/task3_uvr.csv` and
-`results/task3_sdr_clips.csv`. `results/task3_reference_scores.json` holds
+The means and per-clip values are in `results/task3/task3_uvr.csv` and
+`results/task3/task3_sdr_clips.csv`. `results/task3/task3_reference_scores.json` holds
 the medians, drops and gains below.
 
 ### Drop of HQ 3 on degraded data
@@ -657,7 +657,7 @@ must not lose too much of. The test rows above are for final reporting only.
 
 ### Figure
 
-![SDR per clip on the test split, by model and dataset](../results/task3_reference_sdr.png)
+![SDR per clip on the test split, by model and dataset](../results/task3/task3_reference_sdr.png)
 
 One box per model and dataset, 50 test clips each; the box is the
 interquartile range, the line the median, the whiskers 1.5 × IQR. The
@@ -818,9 +818,9 @@ Outputs of a run:
 | `<artifacts>/SmallMaskNet_<dataset>_<variant>.onnx` | Model for UVR (default `task3_uvr/artifacts/small_nn/`) | no |
 | `<artifacts>/model_data/<hash>.json` | Its UVR settings: compensate 1.0, dim_f 2048, dim_t 8, n_fft 4096, primary stem Vocals | no |
 | `<artifacts>/SmallMaskNet_..._io.npz` | One input and PyTorch's output, for `check_onnx_io` | no |
-| `results/task3_sdr_clips.csv` | Per-clip SDR, with `dataset`, `model` and `variant` (`remix`, `noremix`) | yes |
-| `results/task3_uvr.csv` | Median and mean SDR per split and stem, final training and validation loss | yes |
-| `results/task3_small_nn_loss_<dataset>_<variant>.png` | Loss curves of the run | yes |
+| `results/task3/task3_sdr_clips.csv` | Per-clip SDR, with `dataset`, `model` and `variant` (`remix`, `noremix`) | yes |
+| `results/task3/task3_uvr.csv` | Median and mean SDR per split and stem, final training and validation loss | yes |
+| `results/task3/task3_small_nn_loss_<dataset>_<variant>.png` | Loss curves of the run | yes |
 
 The SDR goes through `task3_uvr.mdx_inference`, the UVR v5.6 port, with the
 settings read back from the model's hash, as UVR does. Installing the model
@@ -888,7 +888,7 @@ checkpoint.
 Four runs of 4,000 steps (batch 8, seed 0) on a Colab GPU, about 15 min of
 training each. Median global SDR in dB against each dataset's own stems, so
 that the rows compare within one dataset. The reference rows come from T3-07
-(`results/task3_reference_scores.json`). With accompaniment = mixture −
+(`results/task3/task3_reference_scores.json`). With accompaniment = mixture −
 vocals, **the gain of one stem over the mixture reference equals the raw SDR
 of the other stem**, as T3-07 showed: both stems have the same error signal.
 The accompaniment column is therefore also the vocal gain over doing nothing.
@@ -909,7 +909,7 @@ The accompaniment column is therefore also the vocal gain over doing nothing.
 Variants are compared on validation only. The test columns are there for
 reporting.
 
-![Training and validation loss of the four runs](../results/task3_small_nn_losses.png)
+![Training and validation loss of the four runs](../results/task3/task3_small_nn_losses.png)
 
 **The small network beats the benchmark on every validation clip**, on both
 datasets, but stays far below HQ 3: by 6 dB on the accompaniment of clean
@@ -998,7 +998,7 @@ uv run python -m task3_uvr.finetune --dataset musdb7_phone \
 # Resume after an interruption: same command plus --resume
 uv run python -m task3_uvr.finetune ... --resume
 
-# Before/after table again, from results/task3_sdr_clips.csv
+# Before/after table again, from results/task3/task3_sdr_clips.csv
 uv run python -m task3_uvr.finetune_report --model HQ3_ft_musdb7_phone_lr1e-06_s2000
 ```
 
@@ -1018,11 +1018,11 @@ Outputs of a run:
 | `<artifacts>/HQ3_ft_<run>_log.csv` | Step, learning rate, training loss and gradient norm since the previous row, validation loss and SDR on the dataset and on clean musdb7 | no |
 | `<artifacts>/HQ3_ft_<run>_s<steps>.onnx` | Fine-tuned model for UVR (67 MB) | no |
 | `<artifacts>/model_data/<hash>.json` | Its UVR settings, HQ 3's | no |
-| `results/task3_sdr_clips.csv` | Per-clip SDR, `variant` `onnx` (or `torch`) | yes |
-| `results/task3_uvr.csv` | Median and mean SDR, final losses | yes |
-| `results/task3_finetune_before_after.csv` | Before/after table | yes |
-| `results/task3_finetune.json` | Run summary: settings, export checks, weight change, medians | yes |
-| `results/task3_finetune_loss_<run>.png` | Loss curves | yes |
+| `results/task3/task3_sdr_clips.csv` | Per-clip SDR, `variant` `onnx` (or `torch`) | yes |
+| `results/task3/task3_uvr.csv` | Median and mean SDR, final losses | yes |
+| `results/task3/task3_finetune_before_after.csv` | Before/after table | yes |
+| `results/task3/task3_finetune.json` | Run summary: settings, export checks, weight change, medians | yes |
+| `results/task3/task3_finetune_loss_<run>.png` | Loss curves | yes |
 
 ### Smoke test
 
@@ -1086,7 +1086,7 @@ first 100 steps:
 | **Total** | **about 1 h 15 min** |
 
 The clean musdb7 rows of the original HQ 3 are already in
-`results/task3_sdr_clips.csv`, so they are not measured again. The phone
+`results/task3/task3_sdr_clips.csv`, so they are not measured again. The phone
 rows are measured on the first run; their medians must match T3-07
 (10.47 / 8.82). If they do not, the script prints a warning.
 
@@ -1133,7 +1133,7 @@ week, sessions of up to 12 hours. The notebook's Drive cells do not apply:
 - **Outputs**: only `/kaggle/working/` (20 GB) survives, and only in a
   committed run ("Save Version" > "Save & Run All"). Run the whole notebook
   that way, with `--artifacts-dir /kaggle/working/finetune`. At the end,
-  copy `results/task3_*` to `/kaggle/working/results/`. A 2,000-step run
+  copy `results/task3/task3_*` to `/kaggle/working/results/`. A 2,000-step run
   fits in one 12-hour session, so resuming across sessions is not needed.
 - **onnxruntime 1.13.1**: same `uv` cell as on Colab (Kaggle's Python is
   newer than 3.10).
@@ -1156,7 +1156,7 @@ two medians, and the median over clips of each clip's own change (paired).
 | musdb7 (clean) | vocals | 10.57 | 10.46 | −0.11 | +0.01 (+0.17) | 8/14 |
 | musdb7 (clean) | accompaniment | 14.26 | 14.20 | −0.06 | +0.01 (+0.17) | 8/14 |
 
-![Training and validation loss of the fine-tuning](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06.png)
+![Training and validation loss of the fine-tuning](../results/task3/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06.png)
 
 **On phone audio, the gain comes from a few clips.** The median accompaniment
 SDR rises by 0.45 dB, but the typical clip gains only 0.10 dB. Five clips
@@ -1252,11 +1252,11 @@ change in accompaniment SDR, in dB, with the mean in brackets.
 | B (lr 1e-5, encoder frozen) | −0.17 (−0.22) | 5/14 | −0.13 (−0.18) | 3/14 |
 | C (remix) | +0.03 (+0.05) | 8/14 | +0.15 (+0.24) | 10/14 |
 
-![Training and validation loss of run A](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix.png)
+![Training and validation loss of run A](../results/task3/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-none_noremix.png)
 
-![Training and validation loss of run B](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix.png)
+![Training and validation loss of run B](../results/task3/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-05_steps1000_freeze-encoder_noremix.png)
 
-![Training and validation loss of run C](../results/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix.png)
+![Training and validation loss of run C](../results/task3/task3_finetune_loss_HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix.png)
 
 **"lr 1e-6 is too low" is not supported.** At lr 1e-5, A does not beat
 T3-10 on phone audio (−0.03 dB, better on 6 of 14 clips) and it hurts clean
@@ -1346,7 +1346,7 @@ and have the same SDR to 0.01 dB.
 | Phone | SmallMaskNet (phone), no remix | 5.19 | 3.22 | yes |
 | Phone | HQ 3 | 9.39 | 7.42 | no |
 
-The numbers are in `results/task3_small_nn_gui.json`.
+The numbers are in `results/task3/task3_small_nn_gui.json`.
 
 ### What one hears
 
@@ -1432,7 +1432,7 @@ it. For C, every factor tried changes the SDR by at most 0.03 dB, and 1.022
 keeps the best phone median. **Compensate stays at 1.022**, so C's settings
 are exactly HQ 3's, the value it was trained with (the loss uses
 compensate × output). The numbers are in
-`results/task3_finetune_compensate.json`.
+`results/task3/task3_finetune_compensate.json`.
 
 ### Install
 
@@ -1477,7 +1477,7 @@ illustration, not for choosing a model):
 
 The fine-tuned model gains 0.15 dB on both stems, in line with its
 validation gain. The HQ 3 row matches T3-09's. The numbers are in
-`results/task3_finetune_gui.json`.
+`results/task3/task3_finetune_gui.json`.
 
 ### What one hears
 
@@ -1520,7 +1520,7 @@ T3-12), never to choose.
 | T3-13 (2026-12-07) | C on the three datasets, the small network on narrowband audio |
 
 The T3-07 rows (600 per-clip rows) were copied unchanged from PR #26's
-`results/task3_sdr_clips.csv`, with an empty `variant`; they were not
+`results/task3/task3_sdr_clips.csv`, with an empty `variant`; they were not
 recomputed. `final_test measure` computes only the pairs that have no test rows
 and refuses a pair that has only some.
 
@@ -1562,7 +1562,7 @@ clean data, and the phone-trained one for phone and narrowband data.
 | narrowband | HQ 3 | 6.65 | 5.52 | T3-07 |
 | narrowband | fine-tuned HQ 3 (C) | 7.74 | 6.36 | T3-13 |
 
-![Median accompaniment SDR of each model on the test set, by audio](../results/task3_final_test.png)
+![Median accompaniment SDR of each model on the test set, by audio](../results/task3/task3_final_test.png)
 
 ### C against HQ 3, clip by clip
 
@@ -1576,7 +1576,7 @@ differences: both stems share the same error signal.
 | phone | +0.22 (+0.62) | 42/50 |
 | narrowband | +0.36 (+0.79) | 45/50 |
 
-The numbers are in `results/task3_final_test.json` (models with their hashes,
+The numbers are in `results/task3/task3_final_test.json` (models with their hashes,
 sources, medians and means, the paired comparison, package versions).
 
 ### How to reproduce

@@ -13,7 +13,7 @@ task3_uvr.mdx_inference and:
   compare.wav (ignored by git): mixture, benchmark vocals, small-network
   vocals, HQ 3 vocals, with 0.5 s of silence between them.
 
-The summary goes to results/task3_small_nn_gui.json. The models come from
+The summary goes to results/task3/task3_small_nn_gui.json. The models come from
 --uvr-dir or ML_TEK5_UVR_DIR, the musdb7 folder from --data-dir or
 ML_TEK5_MUSDB7_DIR.
 """
@@ -57,7 +57,7 @@ GUI_RUNS = {
     ("musdb7_phone", SMALL_NETS["musdb7_phone"]),
 }
 LISTEN_DIR = Path("task3_uvr") / "artifacts" / "listen_small_nn"
-RESULTS_PATH = Path("results") / "task3_small_nn_gui.json"
+RESULTS_PATH = Path("results/task3") / "task3_small_nn_gui.json"
 
 
 def with_gaps(waves: list[np.ndarray]) -> np.ndarray:

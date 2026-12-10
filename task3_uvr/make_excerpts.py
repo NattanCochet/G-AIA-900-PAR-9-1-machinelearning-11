@@ -18,7 +18,7 @@ vocals on clean, phone and narrowband, with 0.5 s of silence between them.
 Each part keeps its own level. excerpts/index.md lists the files and their
 global SDR against the dataset's true stem.
 
-Default clips (test split), chosen from results/task3_sdr_clips.csv:
+Default clips (test split), chosen from results/task3/task3_sdr_clips.csv:
 
 - Al James - Schoolboy Facination, the reference clip of T3-04;
 - the clip whose HQ 3 vocal SDR drops the most from musdb7 to musdb7_phone;
@@ -171,7 +171,7 @@ def write_index(chosen: dict, rows: dict, compare: dict) -> Path:
         "",
         "Test clips. Global SDR in dB against the dataset's own true stem (the",
         "degraded stem on phone and narrowband), computed on the float output",
-        "before the 16-bit write, as in results/task3_sdr_clips.csv.",
+        "before the 16-bit write, as in results/task3/task3_sdr_clips.csv.",
         "",
     ]
     for clip, reason in chosen.items():

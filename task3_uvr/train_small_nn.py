@@ -27,9 +27,9 @@ At the end:
   UVR settings to artifacts/small_nn/model_data/<hash>.json;
 - validation and test SDR with task3_uvr.mdx_inference, the UVR v5.6 port, and
   the model's settings read back from its hash: one row per clip and stem in
-  results/task3_sdr_clips.csv (with the dataset, model and variant), medians
-  and means in results/task3_uvr.csv;
-- the loss curves in results/task3_small_nn_loss_<dataset>_<variant>.png.
+  results/task3/task3_sdr_clips.csv (with the dataset, model and variant), medians
+  and means in results/task3/task3_uvr.csv;
+- the loss curves in results/task3/task3_small_nn_loss_<dataset>_<variant>.png.
 """
 
 import argparse
@@ -154,7 +154,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--data-dir", help="musdb7 folder (default: $ML_TEK5_MUSDB7_DIR)"
     )
-    parser.add_argument("--results-dir", type=Path, default=Path("results"))
+    parser.add_argument("--results-dir", type=Path, default=Path("results/task3"))
     parser.add_argument("--artifacts-dir", type=Path, default=ARTIFACTS_DIR)
     parser.add_argument(
         "--sdr-splits",

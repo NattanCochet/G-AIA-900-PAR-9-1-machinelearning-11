@@ -4,12 +4,12 @@ Run from the repository root, after task3_uvr.evaluate on the three datasets:
 
     uv run python -m task3_uvr.reference_scores
 
-It reads results/task3_sdr_clips.csv only (no audio) and writes:
+It reads results/task3/task3_sdr_clips.csv only (no audio) and writes:
 
-- results/task3_reference_scores.json: per dataset, model, split and stem,
+- results/task3/task3_reference_scores.json: per dataset, model, split and stem,
   the median SDR, HQ 3's drop from musdb7 to each degraded dataset, and each
   model's improvement over the mixture reference of the same dataset;
-- results/task3_reference_sdr.png: SDR per test clip as box plots, by model
+- results/task3/task3_reference_sdr.png: SDR per test clip as box plots, by model
   and dataset, one panel per stem.
 
 Drops and improvements are medians of per-clip differences (paired by clip),
@@ -31,8 +31,8 @@ import pandas as pd
 from common import set_style
 from task3_uvr.evaluate import CLIPS_CSV, DATASETS, MIXTURE, STEMS
 
-RESULTS_PATH = Path("results") / "task3_reference_scores.json"
-FIGURE_PATH = Path("results") / "task3_reference_sdr.png"
+RESULTS_PATH = Path("results/task3") / "task3_reference_scores.json"
+FIGURE_PATH = Path("results/task3") / "task3_reference_sdr.png"
 HQ3 = "UVR-MDX-NET-Inst_HQ_3"
 BENCHMARK = "Benchmark_CentreChannel"
 MODELS = (MIXTURE, BENCHMARK, HQ3)

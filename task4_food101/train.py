@@ -246,7 +246,7 @@ def main() -> None:
     print(f"test accuracy: {test_accuracy:.4f}")
     print(f"trainable model parameters: {parameter_count:,}")
     log_result(
-        "results/task4_food101.csv",
+        "results/task4/task4_food101.csv",
         task="task4_food101",
         seed=args.seed,
         split="test",

@@ -12,7 +12,7 @@ fine-tuned rows with variant "onnx" are paired with HQ 3 rows of variant ""
 (onnxruntime, as T3-04 and T3-07 measured them), "torch" with "torch".
 
 The table is printed in Markdown and saved to
-results/task3_finetune_before_after.csv (rows of the same model and split
+results/task3/task3_finetune_before_after.csv (rows of the same model and split
 are replaced). Validation rows also carry T3-07's median for the original
 HQ 3; on the full 14-clip split, the "before" median must match it.
 """
@@ -28,8 +28,8 @@ CLEAN = "musdb7"
 STEMS = ("vocals", "accompaniment")
 # SDR backend of the fine-tuned rows -> `variant` of the original HQ 3's rows.
 BASELINE_VARIANT = {"onnx": "", "torch": "torch"}
-CLIPS_CSV = Path("results") / "task3_sdr_clips.csv"
-TABLE_CSV = Path("results") / "task3_finetune_before_after.csv"
+CLIPS_CSV = Path("results/task3") / "task3_sdr_clips.csv"
+TABLE_CSV = Path("results/task3") / "task3_finetune_before_after.csv"
 # T3-07: median validation SDR (dB) of the original HQ 3, onnxruntime.
 T3_07_VALIDATION = {
     "musdb7_phone": {"vocals": 10.47, "accompaniment": 8.82},

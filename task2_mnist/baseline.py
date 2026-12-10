@@ -16,8 +16,8 @@ SEED = 0
 BATCH_SIZE = 32
 EPOCHS = 10
 DATA_DIR = "task2_mnist/data"
-RESULTS_CSV = "results/task2_mnist.csv"
-FIGURES_DIR = "results"
+RESULTS_CSV = "results/task2/task2_mnist.csv"
+FIGURES_DIR = "results/task2"
 
 
 class CourseBaselineCNN(nn.Module):

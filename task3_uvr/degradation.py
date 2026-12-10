@@ -40,7 +40,7 @@ from task3_uvr.onnx_checks import machine_name, package_versions, update_results
 SR = 44100
 SEED = 0
 STEMS = ("vocals", "accompaniment")
-RESULTS_PATH = Path("results") / "task3_degraded_data.json"
+RESULTS_PATH = Path("results/task3") / "task3_degraded_data.json"
 LSB = 1 / 32768
 # Mixture peak after the common gain: leaves headroom below 16-bit full scale.
 TARGET_PEAK = 0.9

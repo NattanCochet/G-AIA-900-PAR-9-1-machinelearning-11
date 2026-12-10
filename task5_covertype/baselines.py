@@ -8,7 +8,7 @@
 
 Every model is fitted on the training set and scored on the validation set
 (task5_covertype/evaluate.py). Writes the confusion matrices to
-results/task5_baselines_confusion.png.
+results/task5/task5_baselines_confusion.png.
 """
 
 import warnings

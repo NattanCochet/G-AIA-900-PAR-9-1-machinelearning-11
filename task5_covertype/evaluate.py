@@ -2,7 +2,7 @@
 
 evaluate() fits a model on the training set and measures, on the validation
 set: accuracy, F1 macro, fit and prediction times, and the size of the saved
-model. Each result is appended to results/task5_covertype.csv, with
+model. Each result is appended to results/task5/task5_covertype.csv, with
 split="validation". The test set is kept for a single final evaluation
 (final_test.py), which passes the test set and split="test".
 """
@@ -17,7 +17,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 from common import git_commit, log_result
 
-RESULTS_CSV = "results/task5_covertype.csv"
+RESULTS_CSV = "results/task5/task5_covertype.csv"
 
 
 def model_size_mb(model: Any) -> float:

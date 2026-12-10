@@ -10,7 +10,7 @@ new plots. Nothing is changed afterwards, or the test set would become a
 second validation set.
 
 The script refuses to run if test results are already in the CSV.
-Writes results/task5_test_confusion.png (LightGBM, the chosen model).
+Writes results/task5/task5_test_confusion.png (LightGBM, the chosen model).
 """
 
 import sys

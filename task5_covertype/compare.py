@@ -7,7 +7,7 @@
    LightGBM, MLP) are trained again with 5 seeds, on the same split; their
    scores become a mean and a standard deviation;
 2. a table of the 7 models: scores, times, size and interpretability, read
-   from results/task5_covertype.csv;
+   from results/task5/task5_covertype.csv;
 3. two figures: accuracy against size and training time, and the spread of
    the seeds.
 

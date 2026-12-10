@@ -4,7 +4,7 @@
 
 Only the training set is analysed: validation and test stay unseen, so that
 nothing seen here can bias the choice of models. Writes 6 figures to
-results/task5_*.png and prints the statistics quoted in the report
+results/task5/task5_*.png and prints the statistics quoted in the report
 (task5_covertype/Results/result_task_5.md).
 """
 
@@ -18,7 +18,7 @@ import seaborn as sns
 from common import set_style
 from task5_covertype.learning_dataset import BINARY_PREFIXES, load_splits
 
-FIGURES_DIR = Path("results")
+FIGURES_DIR = Path("results/task5")
 CLASS_NAMES = [
     "Épicéa/sapin", "Pin tordu", "Pin ponderosa", "Peuplier/saule",
     "Tremble", "Douglas", "Krummholz",

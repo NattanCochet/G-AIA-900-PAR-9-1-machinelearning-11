@@ -26,14 +26,14 @@ uv run python -m task5_covertype.analysis
 
 ### 2.1 Répartition des classes
 
-![Nombre de parcelles par espèce](../../results/task5_class_balance.png)
+![Nombre de parcelles par espèce](../../results/task5/task5_class_balance.png)
 
 - **Les classes sont très déséquilibrées** : le pin tordu (48,8 %) et l'épicéa/sapin (36,5 %) font 85 % des parcelles ; le peuplier/saule n'en fait que 0,5 % (1 923 parcelles d'entraînement).
 - **Conséquence pour l'évaluation** : un modèle qui répondrait toujours « pin tordu » aurait déjà 48,8 % d'accuracy, et un modèle qui ignore les classes rares peut avoir une très bonne accuracy. On mesurera donc aussi le **F1 macro**, qui donne le même poids à chaque classe.
 
 ### 2.2 Distribution des features numériques
 
-![Histogramme de chacune des 10 features numériques](../../results/task5_feature_distributions.png)
+![Histogramme de chacune des 10 features numériques](../../results/task5/task5_feature_distributions.png)
 
 | Feature | Min | Médiane | Max | Unité |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ uv run python -m task5_covertype.analysis
 
 ### 2.3 Features par espèce
 
-![Boîtes à moustaches de chaque feature numérique, par espèce](../../results/task5_features_by_class.png)
+![Boîtes à moustaches de chaque feature numérique, par espèce](../../results/task5/task5_features_by_class.png)
 
 - **L'altitude sépare nettement les espèces.** Altitudes médianes : krummholz 3 363 m, épicéa/sapin 3 146 m, pin tordu 2 936 m, tremble 2 796 m, douglas 2 428 m, pin ponderosa 2 403 m, peuplier/saule 2 232 m. C'est **cohérent avec l'intuition** : le krummholz (arbres nains déformés par le vent) pousse à la limite supérieure de la forêt, l'épicéa et le sapin en altitude, le pin ponderosa et le douglas sur les pentes basses et sèches. L'altitude devrait être la feature la plus importante des modèles.
 - **Le peuplier/saule pousse au bord de l'eau** : sa distance horizontale à l'eau est la plus faible (médiane d'environ 30 m). C'est aussi **cohérent** : ce sont des espèces de berges.
@@ -61,7 +61,7 @@ uv run python -m task5_covertype.analysis
 
 ### 2.4 Corrélations entre features numériques
 
-![Matrice de corrélation de Pearson des 10 features numériques](../../results/task5_correlations.png)
+![Matrice de corrélation de Pearson des 10 features numériques](../../results/task5/task5_correlations.png)
 
 Les corrélations les plus fortes, et si elles sont cohérentes avec l'intuition :
 
@@ -81,7 +81,7 @@ Les corrélations les plus fortes, et si elles sont cohérentes avec l'intuition
 
 ### 2.5 Zones naturelles et types de sol
 
-![Répartition des espèces dans chaque zone naturelle et sur chaque type de sol](../../results/task5_areas_and_soils.png)
+![Répartition des espèces dans chaque zone naturelle et sur chaque type de sol](../../results/task5/task5_areas_and_soils.png)
 
 - **La zone naturelle est très informative.** La zone 3 (Cache la Poudre, la plus basse : altitude médiane 2 313 m, contre 3 000 à 3 240 m pour les autres) contient 58 % de pin ponderosa, 26 % de douglas et 7 % de peuplier/saule, alors que ces espèces sont quasi absentes des zones 0 et 1. La zone 1 (Neota, la plus haute : 3 240 m) contient 62 % d'épicéa/sapin et 8 % de krummholz. C'est cohérent avec l'altitude : les zones correspondent à des étages de végétation différents.
 - **Certains sols désignent presque une seule espèce** : le sol 36 est presque toujours du krummholz, le sol 20 de l'épicéa/sapin, les sols 6 et 27 du pin tordu.
@@ -104,7 +104,7 @@ Les corrélations les plus fortes, et si elles sont cohérentes avec l'intuition
 
 ### 2.7 Les espèces ne se séparent pas par des lignes droites
 
-![Altitude en fonction de la distance à la route, coloré par espèce](../../results/task5_elevation_vs_roads.png)
+![Altitude en fonction de la distance à la route, coloré par espèce](../../results/task5/task5_elevation_vs_roads.png)
 
 - Même avec l'altitude, la meilleure feature, les espèces se chevauchent largement : l'épicéa/sapin et le pin tordu occupent la même bande entre 2 750 et 3 250 m.
 - **Les frontières entre espèces ne sont pas des droites** : il faut combiner plusieurs features (altitude, zone, sol, distance à l'eau) de façon non linéaire.
@@ -127,7 +127,7 @@ Ce sont les scores que tous les autres modèles devront battre.
 - Chaque modèle est entraîné sur le jeu d'entraînement et évalué sur le **jeu de validation** (`task5_covertype/evaluate.py`, la même mesure pour tous les modèles). Le jeu de test n'est pas utilisé.
 - Mesures : **accuracy**, **F1 macro** (moyenne du F1 de chaque classe, qui donne le même poids aux 7 espèces), temps d'entraînement, temps de prédiction des 87 152 parcelles de validation, taille du modèle sauvegardé.
 - Régression logistique : même budget de 500 itérations pour toutes les variantes, en changeant **une seule chose à la fois**.
-- Résultats enregistrés dans `results/task5_covertype.csv` (tag `baselines`).
+- Résultats enregistrés dans `results/task5/task5_covertype.csv` (tag `baselines`).
 
 ```powershell
 uv run python -m task5_covertype.baselines
@@ -155,7 +155,7 @@ Recall par espèce (part des parcelles de chaque espèce correctement reconnues)
 | Douglas | 0,29 | 0,67 |
 | Krummholz | 0,58 | 0,89 |
 
-![Matrices de confusion de la régression logistique, sans et avec poids équilibrés](../../results/task5_baselines_confusion.png)
+![Matrices de confusion de la régression logistique, sans et avec poids équilibrés](../../results/task5/task5_baselines_confusion.png)
 
 ### Ce qu'on peut en conclure
 
@@ -182,7 +182,7 @@ uv run python -m task5_covertype.tree
 
 ### Un petit arbre lisible
 
-![Arbre de décision limité à 3 niveaux](../../results/task5_tree_depth3.png)
+![Arbre de décision limité à 3 niveaux](../../results/task5/task5_tree_depth3.png)
 
 - **Les deux premiers niveaux ne regardent que l'altitude** (seuils à 2 510, 3 042 et 3 318 m), comme l'analyse le laissait prévoir. Puis viennent la distance à l'eau, un type de sol, l'ensoleillement et une zone naturelle.
 - Les règles se lisent directement, par exemple : *au-dessus de 3 318 m et dans la zone 2 (Comanche Peak) → krummholz*.
@@ -190,7 +190,7 @@ uv run python -m task5_covertype.tree
 
 ### La profondeur et l'overfitting
 
-![Accuracy d'entraînement et de validation en fonction de la profondeur maximale](../../results/task5_tree_depth_sweep.png)
+![Accuracy d'entraînement et de validation en fonction de la profondeur maximale](../../results/task5/task5_tree_depth_sweep.png)
 
 | Profondeur maximale | 1 | 3 | 8 | 12 | 16 | 20 | 25 | 30 | 40 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -235,7 +235,7 @@ uv run python -m task5_covertype.ensemble
 
 ### Accuracy selon le nombre d'arbres
 
-![Accuracy de validation selon le nombre d'arbres, pour la random forest et LightGBM](../../results/task5_ensemble_curves.png)
+![Accuracy de validation selon le nombre d'arbres, pour la random forest et LightGBM](../../results/task5/task5_ensemble_curves.png)
 
 | Arbres de la forêt | 1 | 5 | 10 | 25 | 50 | 100 |
 |---|---|---|---|---|---|---|
@@ -296,7 +296,7 @@ uv run python -m task5_covertype.neural_net
 
 ### L'effet de la mise à l'échelle
 
-![Perte d'entraînement et accuracy de validation par époque, sans et avec mise à l'échelle](../../results/task5_neural_net_curves.png)
+![Perte d'entraînement et accuracy de validation par époque, sans et avec mise à l'échelle](../../results/task5/task5_neural_net_curves.png)
 
 - **Contrairement aux arbres, le réseau a besoin de la mise à l'échelle.** Il fait des sommes pondérées : une altitude autour de 3 000 écrase les colonnes binaires qui valent 0 ou 1. Sur les données brutes, la perte de départ est 5 fois plus haute et l'accuracy de validation monte lentement, en dents de scie.
 - **Avec la mise à l'échelle, le réseau apprend plus vite et mieux** : il dépasse 0,90 d'accuracy vers la 25e époque, alors que sur les données brutes il lui en faut environ 140. Il finit à 0,934 au lieu de 0,908.
@@ -339,7 +339,7 @@ uv run python -m task5_covertype.compare
 
 Jusqu'ici, chaque modèle n'avait été entraîné qu'une fois, avec la seed 0. Les 4 modèles qui comportent une part d'aléatoire (l'arbre, la random forest, LightGBM et le MLP) ont été réentraînés avec **5 seeds** (0 à 4), sur le même découpage : seule la part aléatoire du modèle change.
 
-![Accuracy de validation de chaque seed, pour les 4 modèles aléatoires](../../results/task5_comparison_seeds.png)
+![Accuracy de validation de chaque seed, pour les 4 modèles aléatoires](../../results/task5/task5_comparison_seeds.png)
 
 | Modèle | Accuracy min | Accuracy max | Écart-type |
 |---|---|---|---|
@@ -367,7 +367,7 @@ Pour les 4 modèles aléatoires, les scores et les temps sont des moyennes sur l
 
 ### Les compromis
 
-![Accuracy de validation selon la taille du modèle et selon le temps d'entraînement](../../results/task5_comparison_tradeoffs.png)
+![Accuracy de validation selon la taille du modèle et selon le temps d'entraînement](../../results/task5/task5_comparison_tradeoffs.png)
 
 - **Score et taille** : le MLP est le seul modèle performant en dessous de 1 Mo. Au-delà de 0,93 d'accuracy, chaque gain coûte beaucoup de taille : passer de l'arbre (0,936, 5 Mo) à la random forest (0,953) multiplie la taille par 180.
 - **Score et temps** : tous les modèles performants s'entraînent en moins de 2 minutes. Le vrai écart est **à la prédiction** : LightGBM met 17 s pour 87 152 parcelles, contre 0,45 s pour la forêt et 0,04 s pour l'arbre. Les temps du MLP, mesurés sur GPU, ne sont pas directement comparables.
@@ -419,7 +419,7 @@ uv run python -m task5_covertype.final_test
 
 **Score final sur le test : 0,963 d'accuracy et 0,940 de F1 macro.**
 
-![Matrice de confusion de LightGBM sur le test](../../results/task5_test_confusion.png)
+![Matrice de confusion de LightGBM sur le test](../../results/task5/task5_test_confusion.png)
 
 Rappel par espèce sur le test : épicéa/sapin 0,954, pin tordu 0,975, pin ponderosa 0,964, peuplier/saule 0,879, tremble 0,864, douglas 0,940, krummholz 0,966.
 

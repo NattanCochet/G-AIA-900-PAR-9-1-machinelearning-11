@@ -1,0 +1,266 @@
+{
+  "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000 on musdb7": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+    "uvr_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+    "primary_stem": "Instrumental",
+    "n_clips": 14,
+    "factors": {
+      "current": 1.022,
+      "best_mean_sdr": 1.015,
+      "median_per_clip": 1.0167239188673167,
+      "pooled_least_squares": 1.0073515686554855
+    },
+    "sdr_db": {
+      "current": {
+        "accompaniment": {
+          "median_db": 14.200137449871175,
+          "mean_db": 13.842590420335942
+        },
+        "vocals": {
+          "median_db": 10.579524046076287,
+          "mean_db": 9.673577197126749
+        }
+      },
+      "best_mean_sdr": {
+        "accompaniment": {
+          "median_db": 14.212251553415747,
+          "mean_db": 13.848388172594094
+        },
+        "vocals": {
+          "median_db": 10.585141205228219,
+          "mean_db": 9.679374949384895
+        }
+      },
+      "median_per_clip": {
+        "accompaniment": {
+          "median_db": 14.21024369420246,
+          "mean_db": 13.847970397737681
+        },
+        "vocals": {
+          "median_db": 10.584722143216506,
+          "mean_db": 9.678957174528486
+        }
+      },
+      "pooled_least_squares": {
+        "accompaniment": {
+          "median_db": 14.213444266482876,
+          "mean_db": 13.842289932112815
+        },
+        "vocals": {
+          "median_db": 10.57939778045716,
+          "mean_db": 9.67327670890362
+        }
+      }
+    },
+    "change_vs_current_db": {
+      "best_mean_sdr": {
+        "median": 0.004076215979599951,
+        "clips_better": 9
+      },
+      "median_per_clip": {
+        "median": 0.00410952264435771,
+        "clips_better": 9
+      },
+      "pooled_least_squares": {
+        "median": -0.007113115623194943,
+        "clips_better": 5
+      }
+    },
+    "per_clip_best": {
+      "Alexander Ross - Goodbye Bolero": 1.0202020571325763,
+      "Alexander Ross - Velvet Curtain": 1.011470887085764,
+      "AvaLuna - Waterduct": 1.020135749595844,
+      "Drumtracks - Ghost Bitch": 1.022889578932051,
+      "Giselle - Moss": 1.017761468285464,
+      "Phre The Eon - Everybody's Falling Apart": 1.0248747896116768,
+      "Skelpolu - Human Mistakes": 1.003249842458591,
+      "Skelpolu - Together Alone": 1.0097105380681215,
+      "Sweet Lights - You Let Me Down": 0.834758308751398,
+      "Swinging Steaks - Lost My Way": 1.0116046425379843,
+      "The Long Wait - Back Home To Blue": 1.0212674262836459,
+      "Young Griffo - Blood To Bone": 1.0152559994777401,
+      "Young Griffo - Facade": 1.0179416950814055,
+      "Young Griffo - Pennies": 1.0156863694491691
+    },
+    "closed_form_check_max_diff_db": 2.842170943040401e-14,
+    "dataset": "musdb7",
+    "split": "validation",
+    "machine": "fedora"
+  },
+  "UVR-MDX-NET-Inst_HQ_3 on musdb7": {
+    "model": "UVR-MDX-NET-Inst_HQ_3",
+    "uvr_hash": "55657dd70583b0fedfba5f67df11d711",
+    "primary_stem": "Instrumental",
+    "n_clips": 14,
+    "factors": {
+      "current": 1.022,
+      "best_mean_sdr": 1.016,
+      "median_per_clip": 1.0188517224427565,
+      "pooled_least_squares": 0.9997382078374382
+    },
+    "sdr_db": {
+      "current": {
+        "accompaniment": {
+          "median_db": 14.260905072142918,
+          "mean_db": 13.429502747120187
+        },
+        "vocals": {
+          "median_db": 10.567465302854398,
+          "mean_db": 9.26048952391099
+        }
+      },
+      "best_mean_sdr": {
+        "accompaniment": {
+          "median_db": 14.267008522728862,
+          "mean_db": 13.433696926869406
+        },
+        "vocals": {
+          "median_db": 10.566495271419601,
+          "mean_db": 9.26468370366021
+        }
+      },
+      "median_per_clip": {
+        "accompaniment": {
+          "median_db": 14.264449083792659,
+          "mean_db": 13.432631967928815
+        },
+        "vocals": {
+          "median_db": 10.5681350823968,
+          "mean_db": 9.263618744719619
+        }
+      },
+      "pooled_least_squares": {
+        "accompaniment": {
+          "median_db": 14.247906526212084,
+          "mean_db": 13.407806691214585
+        },
+        "vocals": {
+          "median_db": 10.516644764644536,
+          "mean_db": 9.238793468005388
+        }
+      }
+    },
+    "change_vs_current_db": {
+      "best_mean_sdr": {
+        "median": 0.00011455257136638863,
+        "clips_better": 7
+      },
+      "median_per_clip": {
+        "median": 0.0009077733218694206,
+        "clips_better": 10
+      },
+      "pooled_least_squares": {
+        "median": -0.033617283877462434,
+        "clips_better": 4
+      }
+    },
+    "per_clip_best": {
+      "Alexander Ross - Goodbye Bolero": 1.021710163879065,
+      "Alexander Ross - Velvet Curtain": 1.015202646497167,
+      "AvaLuna - Waterduct": 0.9833545118565488,
+      "Drumtracks - Ghost Bitch": 1.0300958052169846,
+      "Giselle - Moss": 1.0193223237763285,
+      "Phre The Eon - Everybody's Falling Apart": 1.029412466543756,
+      "Skelpolu - Human Mistakes": 1.0073473986328918,
+      "Skelpolu - Together Alone": 1.0140863200127574,
+      "Sweet Lights - You Let Me Down": 0.7289782682882421,
+      "Swinging Steaks - Lost My Way": 1.0192169650263783,
+      "The Long Wait - Back Home To Blue": 1.0235411534186258,
+      "Young Griffo - Blood To Bone": 1.0198209387116044,
+      "Young Griffo - Facade": 1.0184864798591347,
+      "Young Griffo - Pennies": 1.0064465039082633
+    },
+    "closed_form_check_max_diff_db": 4.440892098500626e-14,
+    "dataset": "musdb7",
+    "split": "validation",
+    "machine": "fedora"
+  },
+  "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000 on musdb7_phone": {
+    "model": "HQ3_ft_musdb7_phone_lr1e-06_steps2000_freeze-none_remix_s2000",
+    "uvr_hash": "0df5b48dc3f0281d0f026fd53d63918d",
+    "primary_stem": "Instrumental",
+    "n_clips": 14,
+    "factors": {
+      "current": 1.022,
+      "best_mean_sdr": 0.991,
+      "median_per_clip": 1.002326613891583,
+      "pooled_least_squares": 0.9446303086207819
+    },
+    "sdr_db": {
+      "current": {
+        "accompaniment": {
+          "median_db": 9.330555373043548,
+          "mean_db": 8.785513326561508
+        },
+        "vocals": {
+          "median_db": 10.880329710331473,
+          "mean_db": 9.44301963921266
+        }
+      },
+      "best_mean_sdr": {
+        "accompaniment": {
+          "median_db": 9.298397582561986,
+          "mean_db": 8.816225349238417
+        },
+        "vocals": {
+          "median_db": 10.873879153132222,
+          "mean_db": 9.473732034000479
+        }
+      },
+      "median_per_clip": {
+        "accompaniment": {
+          "median_db": 9.317091645135953,
+          "mean_db": 8.812071434215465
+        },
+        "vocals": {
+          "median_db": 10.882297964189075,
+          "mean_db": 9.46957797354584
+        }
+      },
+      "pooled_least_squares": {
+        "accompaniment": {
+          "median_db": 9.14149146598752,
+          "mean_db": 8.749639269026483
+        },
+        "vocals": {
+          "median_db": 10.745101184387236,
+          "mean_db": 9.407146636770063
+        }
+      }
+    },
+    "change_vs_current_db": {
+      "best_mean_sdr": {
+        "median": 0.003872950944321829,
+        "clips_better": 7
+      },
+      "median_per_clip": {
+        "median": 0.010691824963955376,
+        "clips_better": 8
+      },
+      "pooled_least_squares": {
+        "median": -0.11249663358151096,
+        "clips_better": 5
+      }
+    },
+    "per_clip_best": {
+      "Alexander Ross - Goodbye Bolero": 1.0209627186788117,
+      "Alexander Ross - Velvet Curtain": 0.9794170719056937,
+      "AvaLuna - Waterduct": 0.8532230139770425,
+      "Drumtracks - Ghost Bitch": 1.0192298928247132,
+      "Giselle - Moss": 1.0156857856361523,
+      "Phre The Eon - Everybody's Falling Apart": 1.0268528904478884,
+      "Skelpolu - Human Mistakes": 0.9293129209543876,
+      "Skelpolu - Together Alone": 0.967743251101103,
+      "Sweet Lights - You Let Me Down": 0.7167802196282618,
+      "Swinging Steaks - Lost My Way": 1.0174899160041004,
+      "The Long Wait - Back Home To Blue": 1.028478676527285,
+      "Young Griffo - Blood To Bone": 0.9926276223178814,
+      "Young Griffo - Facade": 0.9922265093712457,
+      "Young Griffo - Pennies": 1.0120256054652843
+    },
+    "closed_form_check_max_diff_db": 1.0658141036401503e-14,
+    "dataset": "musdb7_phone",
+    "split": "validation",
+    "machine": "fedora"
+  }
+}

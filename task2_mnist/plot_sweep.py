@@ -111,7 +111,8 @@ def plot(
     base = 2 if param == "batch_size" else 10
     values = sorted(runs[param].unique())
 
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.9))
+    # wider figure when there are many values, so that the tick labels fit
+    fig, axes = plt.subplots(1, 3, figsize=(max(12, 1.6 * len(values)), 3.9))
     ax_time, ax_steps, ax_cost = axes
     panels = (
         (ax_time, "duration_seconds", "time_s", "time_std",
@@ -141,14 +142,14 @@ def plot(
             if counts["sum"] < counts["count"]:
                 for ax in (ax_time, ax_steps):
                     ax.annotate(
-                        f"cible non\natteinte\n({counts['sum']}/{counts['count']})",
+                        f"non\natteinte\n({counts['sum']}/{counts['count']})",
                         xy=(value * shift, 0.97), xycoords=("data", "axes fraction"),
                         ha="center", va="top", fontsize=7, color=f"C{i}",
                     )
     for ax, _, _, _, ylabel, title in panels:
         ax.set_xscale("log", base=base)
         tick_labels = [f"{v:g}".replace(".", ",") for v in values]
-        if param == "batch_size":
+        if param == "batch_size" and len(values) <= 7:
             ax.set_xticks(values, tick_labels)
         else:  # close values on a log axis: tilt the labels so they don't overlap
             ax.set_xticks(values, tick_labels, rotation=40, ha="right")
@@ -160,7 +161,7 @@ def plot(
     legend_title = "points pâles : un run (une graine)"
     if not runs["reached"].all():
         legend_title += "\n× : run qui n'atteint pas la cible"
-    ax_time.legend(fontsize=8, title=legend_title, title_fontsize=7)
+    ax_time.legend(fontsize=8, title=legend_title, title_fontsize=7, loc="upper center")
     heading = tags[0] if len(tags) == 1 else f"{len(tags)} balayages"
     fig.suptitle(
         f"{heading} : {len(runs)} runs, cible {target} de test accuracy "

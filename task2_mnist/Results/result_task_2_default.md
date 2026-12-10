@@ -20,7 +20,7 @@ Ce qu'on sait à ce stade :
 2. **Le learning rate change le nombre de pas, pas le coût d'un pas.** Le temps d'apprentissage dessine une courbe en U : le minimum est entre 0,002 et 0,003 (environ 3 s sur la RTX 3080) ; plus haut, il faut de nouveau plus de pas ; à 0,01, la cible n'est jamais atteinte (section 6).
 3. **Une RTX 3080 ne va pas plus vite qu'un T4.** Le profiler montre pourquoi : avec des batchs de 32, le GPU ne calcule que 10 à 13 % du temps d'un pas et attend le CPU le reste du temps (section 7).
 4. **Augmenter le batch size divise encore le temps par 3,1** : de 3,05 s avec 32 images par pas à 0,98 s avec 1 024. Le nombre de pas baisse bien plus vite que le coût d'un pas n'augmente (section 8).
-5. **Le gain plafonne vers 1 s, et le goulot a changé de côté.** Avec 1 024 images par pas, c'est maintenant le GPU qui limite (87 % d'occupation), et environ la moitié du temps restant sont des coûts fixes : chargement des données et démarrage de l'entraînement (sections 7 et 8).
+5. **Le gain plafonne vers 1 s, et le goulot a changé de côté.** Avec 1 024 images par pas, c'est maintenant le GPU qui limite (87 % d'occupation), et environ la moitié du temps restant sont des coûts fixes : chargement des données et démarrage de l'entraînement (sections 7 et 8). Au-delà de 1 024, le temps remonte : 2,2 s avec 8 192 images par pas, et la cible n'est plus atteinte avec 16 384 (section 8).
 6. **Faire grandir le learning rate avec le batch size n'apporte pas de gain significatif.** La règle en racine carrée de Malladi et al. (2022), testée comme méthode tirée d'un article, donne au mieux −17 % avec 256 images par pas (p = 0,10) et +15 % avec 1 024 (section 9).
 
 ## Objectif, données, évaluation et discussion
@@ -344,7 +344,7 @@ uv run python -m task2_mnist.plot_sweep --tag bs_sweep_lr0.003
 1. **Passer de 32 à 1 024 images par pas divise le temps d'apprentissage par 3,1** (3,05 s → 0,98 s), sans perte de précision : les 18 runs atteignent 0,97.
 2. **Le gain vient du nombre de pas.** Il est divisé par 6,6 (1 323 → 200), alors que le coût d'un pas n'est multiplié que par 1,8 (2,18 → 3,95 ms). C'est ce que le profiler annonçait (section 7) : avec de petits batchs, un pas coûte surtout le lancement des opérations, pas le calcul.
 3. **Chaque image « sert » moins avec de gros batchs** : il faut 3,4 epochs avec un batch de 1 024, contre 0,7 avec 32. Le modèle fait moins de mises à jour de ses poids, chacune moyennée sur plus d'images : il doit donc voir plus de données. Comme chaque pas coûte peu, c'est quand même rentable.
-4. **Le gain plafonne vers 1 s.** Entre 512 et 1 024 (1,07 s contre 0,98 s), l'écart est plus petit que les écarts-types : il n'est pas significatif avec 3 graines.
+4. **Le gain plafonne vers 1 s.** Entre 512 et 1 024 (1,07 s contre 0,98 s), l'écart est plus petit que les écarts-types : il n'est pas significatif avec 3 graines. Au-delà de 1 024, le temps remonte (voir « Au-delà de 1 024 » ci-dessous).
 5. **Les coûts fixes deviennent visibles** : le chargement (0,17 à 0,19 s) représente maintenant près de 20 % d'un run d'environ 1 s.
 6. **Le coût d'un pas mesuré dans ces runs augmente plus que prévu** (2,2 → 4,0 ms), alors que le profiler mesurait 1,8 à 2,1 ms pour un pas de 512 images. Le profilage du batch de 1 024 (section 7) confirme les deux explications envisagées :
    - **le GPU devient la limite** : avec 1 024 images par pas, il calcule 87 % du temps d'un pas (2,06 ms sur 2,37 ms). C'est ce qui crée le plateau : au-delà, un batch plus gros allongerait chaque pas d'autant ;
@@ -361,6 +361,33 @@ uv run python -m task2_mnist.plot_sweep --tag bs_sweep_lr0.003
 | **Total mesuré** | **0,98 s** | |
 
 Les coûts de démarrage sont estimés par différence : temps d'entraînement mesuré (0,79 s) moins 200 pas au coût du régime établi. **Environ la moitié du temps n'est donc plus de l'entraînement proprement dit, mais des coûts fixes.**
+
+### Au-delà de 1 024 : le temps remonte
+
+Pour vérifier le plateau, le balayage a été prolongé jusqu'à 16 384 images par pas, avec le même protocole (learning rate 0,003, contrôle tous les 10 pas, 3 graines, au plus 20 epochs, un run à blanc non enregistré). Le batch de 1 024 a été relancé dans la même session, pour comparer à conditions égales.
+
+```powershell
+foreach ($bs in 1024, 2048, 4096, 8192, 16384) { foreach ($seed in 0, 1, 2) { uv run python -m task2_mnist.time_to_target --data-on-device --lr 0.003 --batch-size $bs --eval-every 10 --seed $seed --tag bs_sweep_extended } }
+uv run python -m task2_mnist.plot_sweep --tag bs_sweep_lr0.003 bs_sweep_extended --labels "balayage de la section 8 (32 à 1 024)" "balayage prolongé (1 024 à 16 384)"
+```
+
+| Batch size | Cible atteinte | Pas pour atteindre 0,97 | Epochs vues | **Temps d'apprentissage** | Temps par pas |
+|---|---|---|---|---|---|
+| 1 024 | 3 / 3 | 200 (± 36) | 3,4 | **0,91 s** (± 0,08) | 3,75 ms |
+| 2 048 | 3 / 3 | 173 (± 25) | 5,9 | 1,16 s (± 0,09) | 5,63 ms |
+| 4 096 | 3 / 3 | 153 (± 15) | 10,5 | 1,60 s (± 0,11) | 9,35 ms |
+| 8 192 | **2 / 3** | 125 (± 7) | 17,1 | 2,18 s (± 0,11) | 15,9 ms |
+| 16 384 | **0 / 3** | non atteint : 0,945 à 0,956 après 20 epochs (80 pas) | 20 | — | 30,8 ms |
+
+Pas, epochs et temps : moyennes des runs qui atteignent la cible. Temps par pas : moyenne de tous les runs.
+
+![Balayage du batch size prolongé jusqu'à 16 384 images par pas](../../results/task2/task2_mnist_bs_sweep_lr0.003_vs_bs_sweep_extended.png)
+
+1. **Le temps d'apprentissage dessine une courbe en U, avec un minimum à 1 024 images par pas.** Au-delà, il remonte : 1,16 s à 2 048, 1,60 s à 4 096, 2,18 s à 8 192.
+2. **Le coût d'un pas double presque à chaque doublement du batch** : 3,75 → 5,63 → 9,35 → 15,9 → 30,8 ms. C'est ce que le profiler annonçait (section 7) : à 1 024, le GPU calcule déjà 87 % du temps, donc 2 fois plus d'images demandent presque 2 fois plus de calcul.
+3. **Le nombre de pas, lui, ne baisse presque plus** : 200 → 173 → 153 → 125. Il faut un nombre minimal de mises à jour des poids, même avec beaucoup d'images par pas. Le gain sur le nombre de pas ne compense donc plus la hausse du coût d'un pas.
+4. **Avec de très gros batchs, la cible n'est plus atteinte.** Avec 16 384 images, une epoch ne fait que 4 pas : en 20 epochs, le modèle ne fait que 80 mises à jour et plafonne vers 0,95. Avec 8 192, une graine sur 3 échoue de peu (0,969).
+5. **Le batch de 1 024 relancé donne 0,91 s, contre 0,98 s dans le tableau précédent**, pour les mêmes nombres de pas : l'écart vient de la machine. Des mesures autour d'1 s restent sensibles à l'état du PC.
 
 **Réserve :** le temps du batch de 32 (3,05 s) n'est pas directement comparable à celui de la section 6 pour le même learning rate (4,3 s) : le contrôle s'y faisait tous les 100 pas et l'environnement était perturbé.
 
@@ -451,4 +478,4 @@ Configuration de référence pour la suite : batch de 1 024, learning rate 0,003
 4. **`Adam(fused=True)`** : gain limité avec un batch de 1 024 (Adam pèse moins de 10 % du pas), plus intéressant avec 32 ; puis `torch.compile` si Triton fonctionne sous Windows (sinon sur Colab).
 5. **Mesurer la précision sur des données nouvelles sans biais** : arrêter l'entraînement sur un jeu de validation pris dans les 60 000 images d'entraînement, et garder le jeu de test pour une seule évaluation finale (voir la discussion en tête du rapport).
 
-Augmenter encore le batch size n'a plus d'intérêt : le GPU est presque saturé, et un batch plus gros allongerait chaque pas d'autant.
+Augmenter encore le batch size n'a plus d'intérêt, et c'est mesuré (section 8, « Au-delà de 1 024 ») : le GPU est presque saturé, chaque doublement du batch double presque le coût d'un pas, et le temps d'apprentissage remonte.

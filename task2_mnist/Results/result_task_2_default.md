@@ -23,6 +23,8 @@ Ce qu'on sait à ce stade :
 5. **Le gain plafonne vers 1 s, et le goulot a changé de côté.** Avec 1 024 images par pas, c'est maintenant le GPU qui limite (87 % d'occupation), et environ la moitié du temps restant sont des coûts fixes : chargement des données et démarrage de l'entraînement (sections 7 et 8). Au-delà de 1 024, le temps remonte : 2,2 s avec 8 192 images par pas, et la cible n'est plus atteinte avec 16 384 (section 8).
 6. **Faire grandir le learning rate avec le batch size n'apporte pas de gain significatif.** La règle en racine carrée de Malladi et al. (2022), testée comme méthode tirée d'un article, donne au mieux −17 % avec 256 images par pas (p = 0,10) et +15 % avec 1 024 (section 9).
 
+La conclusion de la tâche est en section 12.
+
 ## Objectif, données, évaluation et discussion
 
 Points demandés pour chaque tâche dans les consignes de soutenance.
@@ -479,3 +481,36 @@ Configuration de référence pour la suite : batch de 1 024, learning rate 0,003
 5. **Mesurer la précision sur des données nouvelles sans biais** : arrêter l'entraînement sur un jeu de validation pris dans les 60 000 images d'entraînement, et garder le jeu de test pour une seule évaluation finale (voir la discussion en tête du rapport).
 
 Augmenter encore le batch size n'a plus d'intérêt, et c'est mesuré (section 8, « Au-delà de 1 024 ») : le GPU est presque saturé, chaque doublement du batch double presque le coût d'un pas, et le temps d'apprentissage remonte.
+
+## 12. Conclusion
+
+**La méthode la plus rapide trouvée atteint 0,97 de test accuracy en 0,98 s (± 0,17 s), chargement des données compris.** Elle combine trois changements : MNIST chargé une seule fois sur le GPU, des batchs de 1 024 images et un learning rate de 0,003 (Adam), sur une RTX 3080 avec un Ryzen 7 3800XT. La référence (DataLoader, batch de 32, learning rate 0,001, sur un T4 de Colab) prenait 9,3 s : le temps d'apprentissage est divisé par 9,5. L'inférence sur les 10 000 images de test prend environ 7 ms.
+
+### Ce qui a marché
+
+| Méthode | Gain sur l'apprentissage | Gain sur l'inférence | Section |
+|---|---|---|---|
+| Charger MNIST une fois sur le GPU, au lieu du DataLoader | ×2,2 | ×50 | 3 et 4 |
+| Batch de 1 024 images au lieu de 32 | ×3,1 | aucun | 8 |
+| Learning rate 0,003 au lieu de 0,001 | ×1,4 | aucun | 6 |
+
+- **Le meilleur batch size est 1 024.** Au-delà, le temps remonte (2,18 s avec 8 192 images par pas) et la cible n'est plus atteinte avec 16 384 (section 8).
+- **Le meilleur learning rate est entre 0,002 et 0,003.** Plus haut, il faut de nouveau plus de pas ; à 0,01, la cible n'est jamais atteinte (section 6).
+
+### Ce qui n'a pas marché
+
+- **Un GPU plus puissant, seul, n'apporte rien** : avec des batchs de 32, la RTX 3080 ne va pas plus vite que le T4 (4,2 s sur les deux), car le GPU ne calcule que 10 à 13 % du temps et attend le CPU le reste du temps (sections 5 et 7).
+- **La méthode tirée d'un article**, la règle en racine carrée de Malladi et al. (2022) pour faire grandir le learning rate avec le batch size, n'apporte pas de gain significatif : au mieux −17 % avec 256 images par pas (p = 0,10), et +15 % avec 1 024 (section 9).
+
+### Ce qu'on retient
+
+- **Le temps d'apprentissage se décompose en coûts fixes + nombre de pas × coût d'un pas.** Les hyperparamètres (learning rate, batch size) changent le nombre de pas ; le matériel et le chemin des données changent le coût d'un pas. Chaque méthode testée agit sur l'un ou l'autre terme.
+- **Le profiler indique quel terme réduire.** Avec des batchs de 32, le CPU limite : il faut donner plus de travail au GPU à chaque pas, d'où le gain du gros batch. Avec 1 024 images par pas, le GPU limite (87 % d'occupation) : un batch plus gros allonge chaque pas d'autant, d'où le plateau puis la remontée (sections 7 et 8).
+- **Seules les méthodes qui changent le chemin des données ou le matériel accélèrent l'inférence.** Le learning rate et le batch size ne changent que la durée de l'entraînement, pas le réseau obtenu (section 10).
+
+### Limites
+
+- **Les secondes sont propres à une machine** : ce sont les gains relatifs qui se transposent. Autour d'1 s, les mesures restent sensibles à l'état du PC : le même réglage a donné 0,98 s puis 0,91 s (section 8).
+- **3 graines seulement sur le PC local** : les petits écarts, comme ceux de la section 9, ne sont pas significatifs.
+- **La cible est contrôlée sur le jeu de test**, ce qui rend 0,97 légèrement optimiste pour des données jamais vues (voir la discussion en tête du rapport).
+- **Pistes non testées** (section 11) : le float16, la réduction des coûts fixes (environ 0,5 s sur 0,98 s), `torch.compile`.

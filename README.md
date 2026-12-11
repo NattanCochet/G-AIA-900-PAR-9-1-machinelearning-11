@@ -136,8 +136,8 @@ python -m task4_food101.experiment cache --output "$RUNS/swin_logits.pt"
 for model in mobilenet_v3_large efficientnet_b0 resnet18; do
   python -m task4_food101.experiment train --architecture "$model" \
     --output "$RUNS/${model}_baseline.pt"
-  for temperature in 2 4 8; do
-    for alpha in 0.25 0.5 0.75; do
+  for temperature in 2 4; do
+    for alpha in 0.25 0.75; do
       python -m task4_food101.experiment train --architecture "$model" \
         --cache "$RUNS/swin_logits.pt" --temperature "$temperature" --alpha "$alpha" \
         --output "$RUNS/${model}_t${temperature}_a${alpha}.pt"
@@ -157,7 +157,7 @@ Choose promising configurations using validation only, then, for example:
 
 ```bash
 # Replace with the validation-selected ResNet-18 distillation run.
-BEST="$RUNS/resnet18_t4_a0.5.pt"
+BEST="$RUNS/resnet18_t4_a0.75.pt"
 
 # Magnitude pruning + fine-tuning, with multiple sparsity rates.
 for amount in 0.3 0.5 0.7; do

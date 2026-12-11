@@ -39,6 +39,21 @@ slides/
 Data, trained models and audio files are not versioned (see `.gitignore`);
 each task's scripts re-download/regenerate what they need.
 
+## Tasks
+
+| Task | Subject | Write-up | Results | Main command |
+|---|---|---|---|---|
+| 1 | General ML knowledge | [task1_general/define_word.md](task1_general/define_word.md) | — | — |
+| 2 | MNIST: time to reach 0.97 test accuracy | [task2_mnist/Results/result_task_2_default.md](task2_mnist/Results/result_task_2_default.md) | [results/task2/](results/task2/) | `uv run python -m task2_mnist.time_to_target --data-on-device --lr 0.003 --batch-size 1024 --eval-every 10` |
+| 3 | UVR vocal removal on degraded audio | [task3_uvr/README.md](task3_uvr/README.md) | [results/task3/](results/task3/) | `uv run python -m task3_uvr.final_test report` |
+| 4 | Food-101: compressing a classifier | [task4_food101/Results/result_task_4.md](task4_food101/Results/result_task_4.md) | [results/task4/](results/task4/) | `uv run python -m task4_food101.report` |
+| 5 | Covertype: best model on tabular data | [task5_covertype/Results/result_task_5.md](task5_covertype/Results/result_task_5.md) | [results/task5/](results/task5/) | `uv run python -m task5_covertype.final_test` |
+| 6 | Fashion-MNIST clustering | [task6_fashion/Results/result_task_6.md](task6_fashion/Results/result_task_6.md) (concepts: [task6_fashion/task6_explication.md](task6_fashion/task6_explication.md)) | [results/task6/](results/task6/) | `uv run python -m task6_fashion.cluster` |
+
+Each write-up gives the full list of commands. Tasks 3 and 4 train on a
+remote GPU (see below); their main command here rebuilds the report and
+figures from the saved results.
+
 ## Remote GPU (tasks 3 and 4)
 
 The laptop used for tasks 2, 5 and 6 has no GPU that PyTorch/TensorFlow can

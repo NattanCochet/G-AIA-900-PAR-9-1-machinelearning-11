@@ -137,7 +137,7 @@ Comparaisons sur le test (hors échantillon), K-Means sauf indication :
 
 ### 4.2 Généralisation
 
-L'écart entre train et test est faible et toujours dans le même sens : au plus 0,012 d'ARI (UMAP cosinus K-Means : 0,465 → 0,453 ; GMM euclidien : 0,513 → 0,504). Les pipelines ajustés sur 60 000 images s'appliquent à 10 000 images nouvelles avec peu de perte ; la petite baisse vient probablement du `transform` d'UMAP sur des points hors entraînement.
+L'écart entre train et test est faible : au plus 0,012 d'ARI (UMAP cosinus K-Means : 0,465 → 0,453 ; GMM euclidien : 0,513 → 0,504). Le test est le plus souvent un peu en dessous du train ; seuls `kmeans_raw`, `kmeans_pca10` et `kmeans_pca50` ont un ARI test légèrement supérieur au train (de 0,001 à 0,002). Les pipelines ajustés sur 60 000 images s'appliquent à 10 000 images nouvelles avec peu de perte ; la petite baisse vient probablement du `transform` d'UMAP sur des points hors entraînement.
 
 ### 4.3 Limites des scores
 

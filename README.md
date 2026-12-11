@@ -39,6 +39,21 @@ slides/
 Data, trained models and audio files are not versioned (see `.gitignore`);
 each task's scripts re-download/regenerate what they need.
 
+## Tasks
+
+| Task | Subject | Write-up | Results | Main command |
+|---|---|---|---|---|
+| 1 | General ML knowledge | [task1_general/define_word.md](task1_general/define_word.md) | — | — |
+| 2 | MNIST: time to reach 0.97 test accuracy | [task2_mnist/Results/result_task_2_default.md](task2_mnist/Results/result_task_2_default.md) | [results/task2/](results/task2/) | `uv run python -m task2_mnist.time_to_target --data-on-device --lr 0.003 --batch-size 1024 --eval-every 10` |
+| 3 | UVR vocal removal on degraded audio | [task3_uvr/README.md](task3_uvr/README.md) | [results/task3/](results/task3/) | `uv run python -m task3_uvr.final_test report` |
+| 4 | Food-101: compressing a classifier | [task4_food101/Results/result_task_4.md](task4_food101/Results/result_task_4.md) | [results/task4/](results/task4/) | `uv run python -m task4_food101.report` |
+| 5 | Covertype: best model on tabular data | [task5_covertype/Results/result_task_5.md](task5_covertype/Results/result_task_5.md) | [results/task5/](results/task5/) | `uv run python -m task5_covertype.final_test` |
+| 6 | Fashion-MNIST clustering | [task6_fashion/Results/result_task_6.md](task6_fashion/Results/result_task_6.md) (concepts: [task6_fashion/task6_explication.md](task6_fashion/task6_explication.md)) | [results/task6/](results/task6/) | `uv run python -m task6_fashion.cluster` |
+
+Each write-up gives the full list of commands. Tasks 3 and 4 train on a
+remote GPU (see below); their main command here rebuilds the report and
+figures from the saved results.
+
 ## Remote GPU (tasks 3 and 4)
 
 The laptop used for tasks 2, 5 and 6 has no GPU that PyTorch/TensorFlow can
@@ -46,7 +61,7 @@ use (no CUDA; the AMD GPU isn't on ROCm's supported hardware list), so UVR
 (task 3) and Food-101 (task 4) training runs on **Google Colab** (Google One
 student plan: more compute units / better GPU priority than the free tier).
 
-1. The repo is private, so the notebook needs a token to clone it. Create a
+1. If the repo is private, the notebook needs a token to clone it. Create a
    GitHub fine-grained personal access token limited to this repository only,
    with read-only **Contents** access, and store it in Colab's **Secrets**
    panel (key icon in the left sidebar) as `GITHUB_TOKEN`, with notebook
@@ -136,8 +151,8 @@ python -m task4_food101.experiment cache --output "$RUNS/swin_logits.pt"
 for model in mobilenet_v3_large efficientnet_b0 resnet18; do
   python -m task4_food101.experiment train --architecture "$model" \
     --output "$RUNS/${model}_baseline.pt"
-  for temperature in 2 4 8; do
-    for alpha in 0.25 0.5 0.75; do
+  for temperature in 2 4; do
+    for alpha in 0.25 0.75; do
       python -m task4_food101.experiment train --architecture "$model" \
         --cache "$RUNS/swin_logits.pt" --temperature "$temperature" --alpha "$alpha" \
         --output "$RUNS/${model}_t${temperature}_a${alpha}.pt"
@@ -157,7 +172,7 @@ Choose promising configurations using validation only, then, for example:
 
 ```bash
 # Replace with the validation-selected ResNet-18 distillation run.
-BEST="$RUNS/resnet18_t4_a0.5.pt"
+BEST="$RUNS/resnet18_t4_a0.75.pt"
 
 # Magnitude pruning + fine-tuning, with multiple sparsity rates.
 for amount in 0.3 0.5 0.7; do

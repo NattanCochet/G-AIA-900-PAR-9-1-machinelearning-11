@@ -122,7 +122,7 @@ Axes : latence CPU (ms par image, 1 thread, échelle log) en abscisse, top-1 tes
 
 ![Top-1 test en fonction de la taille après gzip](../../results/task4/task4_accuracy_gzip_size.png)
 
-- **L'élagage devient utile si on compresse le fichier** : le ResNet-18 de 41,7 Mo (gzip) passe à 25,1 Mo avec 50 % d'élagage et à 17,0 Mo avec 70 %, pour une perte d'au plus 0,5 pt (78,1 % et 78,6 % contre 78,6 % pour le ResNet-18 distillé `resnet18_t4_a0.75`). Cela reste plus gros que les réseaux quantifiés statique/QAT (9,7 Mo).
+- **L'élagage devient utile si on compresse le fichier** : le ResNet-18 de 41,7 Mo (gzip) passe à 25,1 Mo avec 50 % d'élagage et à 17,0 Mo avec 70 %, pour une perte d'au plus 0,6 pt (78,1 % et 78,6 % contre 78,6 % pour le ResNet-18 distillé `resnet18_t4_a0.75`). Cela reste plus gros que les réseaux quantifiés statique/QAT (9,7 Mo).
 - Les ResNet-18 quantifiés restent les plus petits après compression (9,7 Mo), mais ils sont à 78,3 % (statique) et 80,4 % (QAT), sous le EfficientNet-B0 distillé (15,6 Mo, 84,6 %).
 
 ## 6. Interprétation

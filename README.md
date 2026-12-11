@@ -46,7 +46,7 @@ use (no CUDA; the AMD GPU isn't on ROCm's supported hardware list), so UVR
 (task 3) and Food-101 (task 4) training runs on **Google Colab** (Google One
 student plan: more compute units / better GPU priority than the free tier).
 
-1. The repo is private, so the notebook needs a token to clone it. Create a
+1. If the repo is private, the notebook needs a token to clone it. Create a
    GitHub fine-grained personal access token limited to this repository only,
    with read-only **Contents** access, and store it in Colab's **Secrets**
    panel (key icon in the left sidebar) as `GITHUB_TOKEN`, with notebook

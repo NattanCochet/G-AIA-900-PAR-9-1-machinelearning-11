@@ -1,5 +1,35 @@
 # Task 3 · Ultimate Vocal Remover (UVR)
 
+## Objective, data, inputs and outputs
+
+- **Objective**: supervised source separation of a stereo music mixture
+  into two stems, vocals and accompaniment. The model regresses the target
+  stem's spectrogram (L1 on the spectrogram for the small network, L1 on the
+  waveform for fine-tuning HQ 3) and is evaluated by global SDR in dB.
+- **Data**: MUSDB18-7, 44100 Hz stereo 16-bit clips of 6.803 s (300,032
+  samples per channel). The 94 official training clips are split by artist
+  into 80 train and 14 validation clips; the 50 official test clips are kept
+  for the final scores. The phone (`musdb7_phone`) and narrowband
+  (`musdb7_narrowband`) copies apply a linear degradation to each stem; their
+  degraded stems are the labels. See [Data (T3-03)](#data-t3-03),
+  [Validation split](#validation-split) and
+  [Degraded data (T3-06)](#degraded-data-t3-06).
+- **Inputs**: the mixture's STFT, 4 channels (L-re, L-im, R-re, R-im) ×
+  frequency bins × 256 frames: `[B, 4, 3072, 256]` for HQ 3 (n_fft 6144) and
+  `[B, 4, 2048, 256]` for the small network (n_fft 4096).
+- **Outputs**: the primary stem's spectrogram (Instrumental for HQ 3, Vocals
+  for the small network and the benchmark); the secondary stem is
+  mixture − primary. See [Inference](#inference-a-port-of-uvr-v56),
+  [Small network from scratch (T3-08)](#small-network-from-scratch-t3-08) and
+  [Fine-tuning HQ 3 (T3-10)](#fine-tuning-hq-3-on-degraded-audio-t3-10).
+- **Evaluation**: global SDR per clip and stem, median over clips. Every
+  choice is made on validation; the test set is used once, for the final
+  scores. The mixture reference (the mixture as the estimate of both stems)
+  is the score of doing nothing. See [SDR definition](#sdr-definition) and
+  [Final results on the test set (T3-13)](#final-results-on-the-test-set-t3-13).
+
+The findings are summed up in the [Conclusion](#conclusion) at the end.
+
 ## Installation
 
 1. Clone UVR at tag v5.6 **outside this repository**:

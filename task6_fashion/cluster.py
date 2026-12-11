@@ -180,8 +180,8 @@ def main() -> None:
         x_tr, y_tr, x_te, y_te = load_data()
     print(f"train {x_tr.shape}, test {x_te.shape}")
 
-    km = lambda: KMeans(K, n_init=10, random_state=SEED)  # noqa: E731
-    gmm = lambda: GaussianMixture(K, covariance_type="full", random_state=SEED)  # noqa: E731
+    km = lambda: KMeans(K, n_init=10, random_state=SEED)
+    gmm = lambda: GaussianMixture(K, covariance_type="full", random_state=SEED)
 
     # Raw pixels (euclidean) baseline
     run_fitted("kmeans_raw", x_tr, x_te, y_tr, y_te, km, 0.0, {"features": "pixels"})

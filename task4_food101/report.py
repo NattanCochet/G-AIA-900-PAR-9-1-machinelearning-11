@@ -18,13 +18,13 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")  # the script only writes files
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter  # noqa: E402
-from matplotlib.transforms import Bbox  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.lines import Line2D
+from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
+from matplotlib.transforms import Bbox
 
-from common.plotting import set_style  # noqa: E402
+from common.plotting import set_style
 
 MAX_DROP = 0.01
 FIGSIZE = (16, 9)  # 16:9, fills a slide
@@ -88,7 +88,7 @@ def short_label(row) -> str:
         return "Swin (reference)"
     architecture = row["architecture"]
     prefix = f"{architecture}_"
-    suffix = row["name"][len(prefix) :] if row["name"].startswith(prefix) else row["name"]
+    suffix = row["name"].removeprefix(prefix)
     if match := re.fullmatch(r"t([\d.]+)_a([\d.]+)", suffix):
         suffix = f"KD T={match[1]} α={match[2]}"
     elif match := re.fullmatch(r"pruned_([\d.]+)", suffix):
@@ -148,9 +148,9 @@ def place_labels(fig, ax, points, fontsize=13):
                     fontsize=fontsize,
                     zorder=6,
                     annotation_clip=False,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85),
+                    bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none", "alpha": 0.85},
                     arrowprops=(
-                        dict(arrowstyle="-", color="0.45", lw=1.0, shrinkA=0, shrinkB=9)
+                        {"arrowstyle": "-", "color": "0.45", "lw": 1.0, "shrinkA": 0, "shrinkB": 9}
                         if far
                         else None
                     ),
